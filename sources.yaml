@@ -1,0 +1,10 @@
+markdown:
+  path: data/raw/kb
+
+csv:
+  path: data/raw/tickets.csv
+  encoding: utf-8-sig
+
+api:
+  page_size: 20
+  region: "NO"

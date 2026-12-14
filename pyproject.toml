@@ -7,7 +7,14 @@ authors = [
     { name = "Nandhini", email = "nandhini.sk108@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "httpx>=0.29.0",
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "pyyaml>=6.0.4",
+]
 
 [project.scripts]
 atlas = "atlas.cli:main"
@@ -18,11 +25,17 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "ipykernel>=7.4.0",
     "mypy>=2.4.1",
+    "pandas-stubs>=3.1.2.261202",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.7",
+    "types-pyyaml>=6.0.12.20261206",
 ]
+
+[tool.ruff]
+extend-exclude = ["Documents"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
