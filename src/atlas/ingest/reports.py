@@ -79,8 +79,7 @@ def validate_quality(
 
     if report["rows"] < minimum_rows:
         raise ValueError(
-            f"Insufficient rows: {report['rows']}. "
-            f"Expected at least {minimum_rows:.0f}"
+            f"Insufficient rows: {report['rows']}. Expected at least {minimum_rows:.0f}"
         )
 
     # Ensure at least one valid timestamp exists

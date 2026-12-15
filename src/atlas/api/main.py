@@ -1,0 +1,34 @@
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
+import httpx
+from fastapi import FastAPI
+
+from atlas.api.deps import get_settings
+from atlas.api.routes import documents, health, ingest
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+    settings = get_settings()
+
+    app.state.http = httpx.AsyncClient(
+        base_url=settings.api_base_url,
+        timeout=10.0,
+    )
+
+    try:
+        yield
+    finally:
+        await app.state.http.aclose()
+
+
+app = FastAPI(
+    title="Atlas API",
+    version=get_settings().version,
+    lifespan=lifespan,
+)
+
+app.include_router(health.router)
+app.include_router(documents.router)
+app.include_router(ingest.router)
