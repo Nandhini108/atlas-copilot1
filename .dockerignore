@@ -1,12 +1,26 @@
+# Git
+.git/
+
+# Python environments
 .venv/
+**/.venv/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Python cache and generated files
 __pycache__/
+*.pyc
+*.pyo
+.coverage
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-.git/
-.env
-*.pyc
-*.pyo
-tests/
-playground/
-Documents/
+
+# Backend development files not required in production image
+backend/tests/
+backend/playground/
+
+# Frontend is built and deployed separately
+frontend/

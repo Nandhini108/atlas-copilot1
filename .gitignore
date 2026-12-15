@@ -20,5 +20,3 @@ data/
 .mypy_cache/
 .ruff_cache/
 
-# Course reference materials
-Documents/
