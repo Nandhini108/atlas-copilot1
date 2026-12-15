@@ -373,6 +373,7 @@ def test_validate_quality_accepts_historical_data() -> None:
 
     validate_quality(report, expected_rows=100)
 
+
 def test_validate_quality_rejects_future_timestamps() -> None:
     report = {
         "rows": 100,
