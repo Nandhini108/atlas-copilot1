@@ -5,7 +5,7 @@ import httpx
 from fastapi import FastAPI
 
 from atlas.api.deps import get_settings
-from atlas.api.routes import documents, health, ingest
+from atlas.api.routes import documents, health, ingest, summarize
 
 
 @asynccontextmanager
@@ -32,3 +32,4 @@ app = FastAPI(
 app.include_router(health.router)
 app.include_router(documents.router)
 app.include_router(ingest.router)
+app.include_router(summarize.router)

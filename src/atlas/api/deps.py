@@ -4,6 +4,7 @@ from typing import Annotated
 
 import httpx
 from fastapi import Depends, Request
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from atlas.ingest.schema import (
@@ -13,11 +14,14 @@ from atlas.ingest.schema import (
 )
 from atlas.ingest.schemas import validate_ticket_rows
 from atlas.ingest.sources import load_config, read_csv, read_markdown
+from atlas.llm.openai_provider import OpenAIProvider
+from atlas.llm.service import LLMService
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="ATLAS_",
+        env_file=".env",
         extra="ignore",
     )
 
@@ -25,6 +29,20 @@ class Settings(BaseSettings):
     raw_data_dir: Path = Path("data/raw")
     api_base_url: str = "https://example.com"
     sources_config: Path = Path("sources.yaml")
+    openai_api_key: str = Field(
+        default="",
+        repr=False,
+        validation_alias="OPENAI_API_KEY",
+    )
+    openai_model: str = Field(
+        default="gpt-4.1-mini",
+        validation_alias="OPENAI_MODEL",
+    )
+    openai_timeout: float = 30.0
+    llm_max_retries: int = Field(default=2, ge=0, le=5)
+    llm_max_request_cost_usd: float = Field(default=0.02, gt=0)
+    llm_input_cost_per_1m_usd: float = Field(default=0.40, ge=0)
+    llm_output_cost_per_1m_usd: float = Field(default=1.60, ge=0)
 
 
 class DocumentStore:
@@ -95,7 +113,26 @@ def get_http(request: Request) -> httpx.AsyncClient:
     return request.app.state.http
 
 
+@lru_cache
+def get_llm_service() -> LLMService:
+    settings = get_settings()
+
+    provider = OpenAIProvider(
+        api_key=settings.openai_api_key,
+        model=settings.openai_model,
+        timeout=settings.openai_timeout,
+    )
+
+    return LLMService(
+        provider=provider,
+        max_request_cost_usd=settings.llm_max_request_cost_usd,
+        input_cost_per_1m_usd=settings.llm_input_cost_per_1m_usd,
+        output_cost_per_1m_usd=settings.llm_output_cost_per_1m_usd,
+    )
+
+
 SourcesConfigDep = Annotated[dict, Depends(get_sources_config)]
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 StoreDep = Annotated[DocumentStore, Depends(get_store)]
 HttpDep = Annotated[httpx.AsyncClient, Depends(get_http)]
+LLMServiceDep = Annotated[LLMService, Depends(get_llm_service)]
