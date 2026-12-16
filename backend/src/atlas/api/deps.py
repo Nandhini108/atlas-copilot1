@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     version: str = "0.4.0"
     raw_data_dir: Path = Path("data/raw")
     api_base_url: str = "https://example.com"
-    sources_config: Path = Path("sources.yaml")
+    sources_config: Path = Path("backend/sources.yaml")
     openai_api_key: str = Field(
         default="",
         repr=False,

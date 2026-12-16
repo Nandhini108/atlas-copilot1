@@ -1,0 +1,49 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Button component > renders the ghost variant 1`] = `
+<button
+  class="inline-flex items-center justify-center gap-2 rounded-control font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 bg-transparent text-muted hover:bg-active hover:text-ink px-4 py-2 text-sm "
+>
+  Submit
+</button>
+`;
+
+exports[`Button component > renders the large size 1`] = `
+<button
+  class="inline-flex items-center justify-center gap-2 rounded-control font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 bg-accent text-white hover:bg-accent-hover px-5 py-3 text-base "
+>
+  Submit
+</button>
+`;
+
+exports[`Button component > renders the medium size 1`] = `
+<button
+  class="inline-flex items-center justify-center gap-2 rounded-control font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 bg-accent text-white hover:bg-accent-hover px-4 py-2 text-sm "
+>
+  Submit
+</button>
+`;
+
+exports[`Button component > renders the primary variant 1`] = `
+<button
+  class="inline-flex items-center justify-center gap-2 rounded-control font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 bg-accent text-white hover:bg-accent-hover px-4 py-2 text-sm "
+>
+  Submit
+</button>
+`;
+
+exports[`Button component > renders the secondary variant 1`] = `
+<button
+  class="inline-flex items-center justify-center gap-2 rounded-control font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 border border-border bg-white text-ink hover:bg-active px-4 py-2 text-sm "
+>
+  Submit
+</button>
+`;
+
+exports[`Button component > renders the small size 1`] = `
+<button
+  class="inline-flex items-center justify-center gap-2 rounded-control font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 bg-accent text-white hover:bg-accent-hover px-3 py-1.5 text-sm "
+>
+  Submit
+</button>
+`;

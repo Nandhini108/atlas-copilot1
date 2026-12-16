@@ -1,0 +1,50 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Card component > renders with actions 1`] = `
+<section
+  class="rounded-card border border-border bg-surface p-4 shadow-sm"
+>
+  <div
+    class="mb-4 flex items-center justify-between gap-3"
+  >
+    <h2
+      class="text-base font-semibold text-ink"
+    >
+      Ticket Details
+    </h2>
+    <div
+      class="flex items-center gap-2"
+    >
+      <button>
+        Open
+      </button>
+    </div>
+  </div>
+  <div>
+    <p>
+      Payment issue reported
+    </p>
+  </div>
+</section>
+`;
+
+exports[`Card component > renders with title and children 1`] = `
+<section
+  class="rounded-card border border-border bg-surface p-4 shadow-sm"
+>
+  <div
+    class="mb-4 flex items-center justify-between gap-3"
+  >
+    <h2
+      class="text-base font-semibold text-ink"
+    >
+      Ticket Details
+    </h2>
+  </div>
+  <div>
+    <p>
+      Payment issue reported
+    </p>
+  </div>
+</section>
+`;

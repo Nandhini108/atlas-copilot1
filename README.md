@@ -1,111 +1,112 @@
 # Atlas Copilot
 
-## Overview
+An enterprise support and knowledge assistant designed to ingest support tickets and documents, answer user questions with relevant citations, and eventually perform tasks through a team of AI agents.
 
-Atlas Copilot is an enterprise support and knowledge assistant designed to ingest support tickets and documents, answer user questions with relevant citations, and eventually perform tasks through a team of AI agents.
-
-This project is being developed incrementally as part of the Agentic AI training programme.
+Developed incrementally as part of the Agentic AI training programme.
 
 ## Technology Stack
 
-- Python 3.12+
-- uv – Python package and environment management
-- Ruff – Linting and formatting
-- pytest – Unit testing
-- FastAPI – Planned API layer
-- React – Planned frontend
+### Backend
+- Python 3.13+
+- FastAPI
+- Pydantic
+- OpenAI SDK
+- uv
+- pytest
+- Ruff
 
-## Project Structure
+### Frontend
+- React
+- TypeScript
+- Vite
+
+## Repository Structure
 
 ```text
 atlas-copilot1/
-├── src/
-│   └── atlas/
-│       ├── __init__.py
-│       └── cli.py
-├── tests/
-│   └── test_cli.py
-├── pyproject.toml
-├── uv.lock
+├── backend/
+│   ├── src/atlas/       # Python application
+│   ├── tests/           # Backend tests
+│   ├── playground/      # Experiments
+│   ├── pyproject.toml
+│   ├── uv.lock
+│   ├── Dockerfile
+│   ├── sources.yaml
+│   └── README.md
+├── frontend/            # React application
+├── data/                # Local backend data
+├── .env                 # Environment variables
+├── .venv/               # Python environment
 └── README.md
 ```
 
 ## Prerequisites
 
-- Python 3.12 or later
+- Python 3.12+
 - uv
+- Node.js 22+
+- npm
+- Docker Desktop
 - Git
 
-## Setup
+## Backend Setup
 
-Clone the repository:
-
-```bash
-git clone https://github.com/Nandhini108/atlas-copilot1.git
-cd atlas-copilot1
-```
-
-Synchronize the project environment:
+Run these commands from the repository root:
 
 ```bash
-uv sync
+UV_PROJECT_ENVIRONMENT=.venv uv sync --project backend
 ```
 
-## Run the Application
+Run the backend API:
 
 ```bash
-uv run atlas --version
+UV_PROJECT_ENVIRONMENT=.venv uv run --project backend uvicorn atlas.api.main:app --reload
 ```
 
-## Code Quality Checks
+API documentation: http://localhost:8000/docs
 
-Run Ruff linting:
+## Backend Testing
 
 ```bash
-uv run ruff check .
+UV_PROJECT_ENVIRONMENT=.venv uv run --project backend pytest -v
 ```
 
-Check formatting:
+## Backend Code Quality
 
 ```bash
-uv run ruff format --check .
+UV_PROJECT_ENVIRONMENT=.venv uv run --project backend ruff check backend/src backend/tests
 ```
-
-Format the code:
 
 ```bash
-uv run ruff format .
+UV_PROJECT_ENVIRONMENT=.venv uv run --project backend ruff format --check backend/src backend/tests
 ```
 
-## Run Tests
+## Docker
+
+Build the backend image from the repository root:
 
 ```bash
-uv run pytest -v
+docker build -f backend/Dockerfile -t atlas-backend .
 ```
 
-## Architecture
+Run the backend:
 
-The application will evolve through the following layers:
+```bash
+docker run -d --name atlas-backend-container -p 8001:8000 --env-file .env atlas-backend
+```
 
-- **Data ingestion:** Import support tickets and knowledge documents.
-- **Domain models:** Define typed business entities.
-- **API layer:** Expose application functionality through REST APIs.
-- **LLM integration:** Generate structured AI responses.
-- **RAG:** Retrieve relevant knowledge and provide citations.
-- **Agent layer:** Coordinate AI agents to execute tasks.
-- **Frontend:** Provide a React-based user interface.
+## Frontend Setup
 
-Architecture will be expanded as these components are implemented.
+Frontend setup and development instructions will be added as the React application is implemented.
 
-## Development Status
+## Development Roadmap
 
-- [x] Python project scaffolding
-- [x] uv environment setup
-- [x] Ruff configuration
-- [x] CLI version command
-- [x] Initial pytest test
-- [ ] Domain models and custom exceptions
-- [ ] Data ingestion and API integration
-- [ ] LLM integration
-- [ ] RAG and agent implementation
-- [ ] Frontend integration
+- [x] Python project setup
+- [x] Backend API foundation
+- [x] LLM integration
+- [x] Backend test suite
+- [ ] React frontend
+- [ ] RAG implementation
+- [ ] Agent orchestration
+- [ ] Full-stack integration
+- [ ] Production deployment
