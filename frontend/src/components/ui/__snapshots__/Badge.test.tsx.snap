@@ -1,0 +1,41 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Badge component > renders the danger tone correctly 1`] = `
+<span
+  class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-red-100 text-red-700"
+>
+  Test Badge
+</span>
+`;
+
+exports[`Badge component > renders the info tone correctly 1`] = `
+<span
+  class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-blue-100 text-blue-700"
+>
+  Test Badge
+</span>
+`;
+
+exports[`Badge component > renders the neutral tone correctly 1`] = `
+<span
+  class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-slate-100 text-slate-700"
+>
+  Test Badge
+</span>
+`;
+
+exports[`Badge component > renders the success tone correctly 1`] = `
+<span
+  class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-green-100 text-green-700"
+>
+  Test Badge
+</span>
+`;
+
+exports[`Badge component > renders the warning tone correctly 1`] = `
+<span
+  class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-amber-100 text-amber-700"
+>
+  Test Badge
+</span>
+`;
