@@ -2,9 +2,8 @@
 import { useState } from 'react'
 import { AppShell } from './components/layout/AppShell'
 import Sidebar from './components/layout/Sidebar'
-import ChatWorkspace from './components/chat/ChatWorkspace'
+import ChatPanel from './chat/ChatPanel'
 import type { Conversation } from './types/chat'
-
 
 const initialConversations: Conversation[] = [
   {
@@ -65,7 +64,7 @@ function App() {
         />
       }
     >
-      <ChatWorkspace
+      <ChatPanel
         conversationTitle={
           activeConversation?.title ?? 'Welcome to Atlas Copilot'
         }
