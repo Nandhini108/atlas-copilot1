@@ -16,7 +16,7 @@ RUN uv sync --frozen --no-dev
 
 COPY data ./data
 COPY backend/sources.yaml ./backend/sources.yaml
-COPY backend/openapi.json ./openapi.json
+COPY backend/openapi.json ./backend/openapi.json
 
 ENV PATH="/app/.venv/bin:$PATH"
 ENV PYTHONPATH="/app/src"
