@@ -1,3 +1,4 @@
+from collections.abc import AsyncIterator
 from typing import TypeVar
 
 from pydantic import BaseModel, ValidationError
@@ -57,6 +58,17 @@ class LLMService:
             raise BudgetExceededError("LLM request cost limit exceeded")
 
         return response
+
+    async def stream(
+        self,
+        prompt: str,
+        max_tokens: int = 1000,
+    ) -> AsyncIterator[str]:
+        async for token in self.provider.stream(
+            prompt=prompt,
+            max_tokens=max_tokens,
+        ):
+            yield token
 
     async def generate_structured(
         self,

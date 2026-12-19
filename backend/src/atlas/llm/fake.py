@@ -1,3 +1,5 @@
+
+from collections.abc import AsyncIterator
 from typing import TypeVar
 
 from pydantic import BaseModel
@@ -40,6 +42,16 @@ class FakeLLM(LLMProvider):
             input_tokens=100,
             output_tokens=50,
         )
+
+    async def stream(
+        self,
+        prompt: str,
+        max_tokens: int = 1000,
+    ) -> AsyncIterator[str]:
+        words = self.text_response.split()
+
+        for index, word in enumerate(words):
+            yield word if index == 0 else f" {word}"
 
     async def generate_structured(
         self,

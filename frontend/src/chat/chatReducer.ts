@@ -3,30 +3,36 @@ export interface Message {
     id: string;
     role: "user" | "assistant";
     content: string;
-    status?: "sending" | "sent";
+    status?: "sending" | "sent" | "streaming" | "stopped" | "failed";
 }
 
 export interface ChatState {
     messages: Message[];
     isLoading: boolean;
     error: string | null;
+    status: string | null;
 }
 
 export type ChatAction =
     | { type: "MESSAGE_SENT"; payload: Message }
-    | { type: "REPLY_RECEIVED"; payload: Message }
-    | { type: "SEND_FAILED"; payload: string }
+    | { type: "STREAM_STARTED"; payload: Message }
+    | { type: "TOKEN_RECEIVED"; payload: string }
+    | { type: "STREAM_COMPLETED" }
+    | { type: "STREAM_STOPPED" }
+    | { type: "STREAM_FAILED"; payload: string }
+    | { type: "STATUS_UPDATED"; payload: string }
     | { type: "CLEAR_ERROR" };
 
 export const initialChatState: ChatState = {
     messages: [],
     isLoading: false,
     error: null,
+    status: null,
 };
 
 export function chatReducer(
     state: ChatState,
-    action: ChatAction
+    action: ChatAction,
 ): ChatState {
     switch (action.type) {
         case "MESSAGE_SENT":
@@ -35,31 +41,81 @@ export function chatReducer(
                 messages: [...state.messages, action.payload],
                 isLoading: true,
                 error: null,
+                status: "Sending message...",
             };
 
-        case "REPLY_RECEIVED":
+        case "STREAM_STARTED":
             return {
                 ...state,
-                messages: [
-                    ...state.messages.map((message) =>
-                        message.status === "sending"
-                            ? { ...message, status: "sent" as const }
-                            : message
-                    ),
-                    action.payload,
-                ],
+                messages: [...state.messages, action.payload],
+            };
+
+        case "TOKEN_RECEIVED": {
+            const messages = [...state.messages];
+            const lastIndex = messages.length - 1;
+            const lastMessage = messages[lastIndex];
+
+            if (!lastMessage || lastMessage.role !== "assistant") {
+                return state;
+            }
+
+            messages[lastIndex] = {
+                ...lastMessage,
+                content: lastMessage.content + action.payload,
+            };
+
+            return { ...state, messages };
+        }
+
+        case "STREAM_COMPLETED":
+            return {
+                ...state,
+                messages: state.messages.map((message) =>
+                    message.status === "streaming"
+                        ? { ...message, status: "sent" }
+                        : message.status === "sending"
+                            ? { ...message, status: "sent" }
+                            : message,
+                ),
                 isLoading: false,
                 error: null,
+                status: null,
             };
 
-        case "SEND_FAILED":
+        case "STREAM_STOPPED":
             return {
                 ...state,
-                messages: state.messages.filter(
-                    (message) => message.status !== "sending"
+                messages: state.messages.map((message) =>
+                    message.status === "streaming"
+                        ? { ...message, status: "stopped" }
+                        : message.status === "sending"
+                            ? { ...message, status: "sent" }
+                            : message,
+                ),
+                isLoading: false,
+                error: null,
+                status: "Response stopped.",
+            };
+
+        case "STREAM_FAILED":
+            return {
+                ...state,
+                messages: state.messages.map((message) =>
+                    message.status === "streaming"
+                        ? { ...message, status: "failed" }
+                        : message.status === "sending"
+                            ? { ...message, status: "sent" }
+                            : message,
                 ),
                 isLoading: false,
                 error: action.payload,
+                status: null,
+            };
+
+        case "STATUS_UPDATED":
+            return {
+                ...state,
+                status: action.payload,
             };
 
         case "CLEAR_ERROR":

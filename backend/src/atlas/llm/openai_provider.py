@@ -1,3 +1,4 @@
+from collections.abc import AsyncIterator
 from typing import TypeVar
 
 from openai import AsyncOpenAI
@@ -69,6 +70,22 @@ class OpenAIProvider(LLMProvider):
 
         return response.output_parsed, result
 
+    async def stream(
+        self,
+        prompt: str,
+        max_tokens: int = 1000,
+    ) -> AsyncIterator[str]:
+        async with self.client.responses.stream(
+            model=self.model,
+            input=prompt,
+            max_output_tokens=max_tokens,
+        ) as response_stream:
+            async for event in response_stream:
+                if event.type == "response.output_text.delta":
+                    yield event.delta
+
+            await response_stream.get_final_response()    
+    
     async def close(self) -> None:
         await self.client.close()
 

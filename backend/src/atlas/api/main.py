@@ -1,11 +1,13 @@
+
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 import httpx
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from atlas.api.deps import get_settings
-from atlas.api.routes import documents, health, ingest, summarize
+from atlas.api.routes import chat, documents, health, ingest, summarize
 
 
 @asynccontextmanager
@@ -29,6 +31,14 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+app.include_router(chat.router)
 app.include_router(health.router)
 app.include_router(documents.router)
 app.include_router(ingest.router)

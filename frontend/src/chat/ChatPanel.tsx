@@ -1,18 +1,18 @@
-
 import { useState } from "react";
 import { useChat } from "./useChat";
-import { fakeTransport } from "./fakeTransport";
-import type { Transport } from "./fakeTransport";
+import { streamTransport } from "./streamTransport";
+import type { StreamTransport } from "./streamTransport";
 import ChatInput from "./ChatInput";
-
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 interface ChatPanelProps {
     conversationTitle?: string;
-    transport?: Transport;
+    transport?: StreamTransport;
 }
 
 export default function ChatPanel({
     conversationTitle = "Atlas Copilot",
-    transport = fakeTransport,
+    transport = streamTransport,
 }: ChatPanelProps) {
     const [input, setInput] = useState("");
 
@@ -20,7 +20,10 @@ export default function ChatPanel({
         messages,
         isLoading,
         error,
+        status,
         send,
+        stop,
+        retry,
         clearError,
     } = useChat(transport);
 
@@ -33,9 +36,13 @@ export default function ChatPanel({
 
         const success = await send(message);
 
-        if (!success) {
+        if (!success && !isLoading) {
             setInput(message);
         }
+    }
+
+    async function handleRetry() {
+        await retry();
     }
 
     return (
@@ -61,24 +68,59 @@ export default function ChatPanel({
                         className={`message ${message.role}-message`}
                     >
                         <strong>
-                            {message.role === "user" ? "You" : "Atlas Copilot"}
+                            {message.role === "user"
+                                ? "You"
+                                : "Atlas Copilot"}
                         </strong>
 
-                        <p>{message.content}</p>
+                        <div className="message-content">
+                            {message.content ? (
+                                <ReactMarkdown
+                                    remarkPlugins={[remarkGfm]}
+                                    components={{
+                                        a: ({ ...props }) => (
+                                            <a
+                                                {...props}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                            />
+                                        ),
+                                    }}
+                                >
+                                    {message.content}
+                                </ReactMarkdown>
+                            ) : message.status === "streaming" ? (
+                                <span className="typing-indicator">
+                                    Atlas Copilot is thinking...
+                                </span>
+                            ) : null}
+                        </div>
                     </div>
                 ))}
-
-                {isLoading && (
-                    <div className="message assistant-message">
-                        <strong>Atlas Copilot</strong>
-                        <p>Thinking...</p>
-                    </div>
-                )}
             </div>
+
+            {isLoading && (
+                <div className="chat-stream-controls">
+                    {status && (
+                        <p className="chat-status" role="status">
+                            {status}
+                        </p>
+                    )}
+
+                    <button type="button" onClick={stop}>
+                        Stop
+                    </button>
+                </div>
+            )}
 
             {error && (
                 <div role="alert" className="chat-error">
                     <span>{error}</span>
+
+                    <button type="button" onClick={handleRetry}>
+                        Retry
+                    </button>
+
                     <button type="button" onClick={clearError}>
                         Dismiss
                     </button>

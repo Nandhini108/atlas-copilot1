@@ -1,4 +1,6 @@
+
 from abc import ABC, abstractmethod
+from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import TypeVar
 
@@ -39,3 +41,11 @@ class LLMProvider(ABC):
         max_tokens: int = 500,
     ) -> tuple[T, LLMResponse]:
         """Generate a response validated against a Pydantic schema."""
+
+    @abstractmethod
+    def stream(
+        self,
+        prompt: str,
+        max_tokens: int = 1000,
+    ) -> AsyncIterator[str]:
+        """Stream generated text tokens."""
