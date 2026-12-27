@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { apiBaseUrl } from "../api/client";
 import { useChat } from "./useChat";
-import { ragTransport } from "./ragTransport";
+import { agentTransport } from "./agentTransport";
 import type { StreamTransport } from "./streamTransport";
 import ChatInput from "./ChatInput";
 import ReactMarkdown from "react-markdown";
@@ -13,7 +13,7 @@ interface ChatPanelProps {
 
 export default function ChatPanel({
     conversationTitle = "Atlas Copilot",
-    transport = ragTransport,
+    transport = agentTransport,
 }: ChatPanelProps) {
     const [input, setInput] = useState("");
 
@@ -112,6 +112,25 @@ export default function ChatPanel({
                                 </span>
                             ) : null}
                         </div>
+
+                        {message.agentTrace?.length ? (
+                            <ol
+                                className="agent-trace"
+                                aria-label="Agent decision log"
+                            >
+                                {message.agentTrace.map((step) => (
+                                    <li key={`${step.step}-${step.action}`}>
+                                        <strong>
+                                            Step {step.step}: {step.summary}
+                                        </strong>
+                                        {step.tool_input && (
+                                            <p>Input: {step.tool_input}</p>
+                                        )}
+                                        <p>{step.observation}</p>
+                                    </li>
+                                ))}
+                            </ol>
+                        ) : null}
 
                         {message.citations?.length ? (
                             <ol className="citation-list" aria-label="Sources">

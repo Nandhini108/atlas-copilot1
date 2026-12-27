@@ -5,6 +5,7 @@ export interface Message {
     content: string;
     status?: "sending" | "sent" | "streaming" | "stopped" | "failed";
     citations?: Citation[];
+    agentTrace?: AgentTraceStep[];
 }
 
 export interface Citation {
@@ -14,6 +15,20 @@ export interface Citation {
     source: "markdown" | "csv" | "api";
     excerpt: string;
     score: number;
+}
+
+export interface AgentTraceStep {
+    step: number;
+    action:
+        | "knowledge_search"
+        | "ticket_lookup"
+        | "calculator"
+        | "final"
+        | "guard";
+    summary: string;
+    tool_input: string;
+    observation: string;
+    citations: Citation[];
 }
 
 export interface ChatState {
@@ -28,6 +43,7 @@ export type ChatAction =
     | { type: "STREAM_STARTED"; payload: Message }
     | { type: "TOKEN_RECEIVED"; payload: string }
     | { type: "CITATIONS_RECEIVED"; payload: Citation[] }
+    | { type: "AGENT_STEP_RECEIVED"; payload: AgentTraceStep }
     | { type: "STREAM_COMPLETED" }
     | { type: "STREAM_STOPPED" }
     | { type: "STREAM_FAILED"; payload: string }
@@ -75,6 +91,25 @@ export function chatReducer(
                 content: lastMessage.content + action.payload,
             };
 
+            return { ...state, messages };
+        }
+
+        case "AGENT_STEP_RECEIVED": {
+            const messages = [...state.messages];
+            const lastIndex = messages.length - 1;
+            const lastMessage = messages[lastIndex];
+
+            if (!lastMessage || lastMessage.role !== "assistant") {
+                return state;
+            }
+
+            messages[lastIndex] = {
+                ...lastMessage,
+                agentTrace: [
+                    ...(lastMessage.agentTrace ?? []),
+                    action.payload,
+                ],
+            };
             return { ...state, messages };
         }
 

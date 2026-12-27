@@ -7,12 +7,13 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from atlas.api.deps import (
+    get_agent_service,
     get_conversation_memory,
     get_rag_service,
     get_settings,
 )
+from atlas.api.routes import agent, chat, documents, health, ingest, summarize
 from atlas.api.routes import ask as ask_route
-from atlas.api.routes import chat, documents, health, ingest, summarize
 
 
 @asynccontextmanager
@@ -28,6 +29,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         yield
     finally:
         await app.state.http.aclose()
+        get_agent_service.cache_clear()
         if get_rag_service.cache_info().currsize:
             await get_rag_service().close()
             get_rag_service.cache_clear()
@@ -48,6 +50,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(chat.router)
+app.include_router(agent.router)
 app.include_router(health.router)
 app.include_router(documents.router)
 app.include_router(ingest.router)

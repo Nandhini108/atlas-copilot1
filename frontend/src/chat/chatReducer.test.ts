@@ -51,6 +51,35 @@ describe("chatReducer", () => {
         expect(secondToken.messages[0].content).toBe("Hello World");
     });
 
+    it("appends live agent decision-log entries", () => {
+        const assistant: Message = {
+            id: "assistant-1",
+            role: "assistant",
+            content: "",
+            status: "streaming",
+        };
+        const started = chatReducer(initialChatState, {
+            type: "STREAM_STARTED",
+            payload: assistant,
+        });
+        const stepped = chatReducer(started, {
+            type: "AGENT_STEP_RECEIVED",
+            payload: {
+                step: 1,
+                action: "calculator",
+                summary: "Calculating the requested expression.",
+                tool_input: "6 * 7",
+                observation: "Result: 42",
+                citations: [],
+            },
+        });
+
+        expect(stepped.messages[0].agentTrace).toHaveLength(1);
+        expect(stepped.messages[0].agentTrace?.[0].observation).toBe(
+            "Result: 42",
+        );
+    });
+
     it("preserves partial response when streaming fails", () => {
         const assistant: Message = {
             id: "assistant-1",

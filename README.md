@@ -74,6 +74,13 @@ authorization boundary. LangSmith tracing is opt-in. To enable it, configure
 backend environment. Traces can include user questions and retrieved document
 excerpts; enable tracing only when that data is approved for external processing.
 
+The Day 14 chat UI uses `/agent/stream`, a hand-built ReAct loop with knowledge
+search, exact-ID ticket lookup, and a restricted arithmetic calculator. Runs
+are limited by `ATLAS_AGENT_MAX_STEPS` (default 5) and the configured
+`ATLAS_LLM_MAX_REQUEST_COST_USD`. The live decision log shows public tool
+actions and observations, not private chain-of-thought; tool inputs and
+observations may include ticket or document data.
+
 ## Backend Testing
 
 ```bash

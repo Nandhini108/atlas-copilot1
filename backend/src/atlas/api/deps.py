@@ -11,6 +11,7 @@ from langchain_openai import ChatOpenAI
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from atlas.agents.service import AgentService
 from atlas.ingest.schema import (
     CorpusRecord,
     markdown_to_corpus_record,
@@ -54,6 +55,7 @@ class Settings(BaseSettings):
     )
     llm_max_retries: int = Field(default=2, ge=0, le=5)
     llm_max_request_cost_usd: float = Field(default=0.02, gt=0)
+    agent_max_steps: int = Field(default=5, ge=1, le=8)
     llm_input_cost_per_1m_usd: float = Field(default=0.40, ge=0)
     llm_output_cost_per_1m_usd: float = Field(default=1.60, ge=0)
     langsmith_tracing: bool = Field(
@@ -166,6 +168,17 @@ def get_conversation_memory() -> ConversationMemory:
 
 
 @lru_cache
+def get_agent_service() -> AgentService:
+    settings = get_settings()
+    return AgentService(
+        llm_service=get_llm_service(),
+        rag_service=get_rag_service(),
+        max_steps=settings.agent_max_steps,
+        cost_budget_usd=settings.llm_max_request_cost_usd,
+    )
+
+
+@lru_cache
 def get_rag_service() -> RagService:
     settings = get_settings()
 
@@ -211,3 +224,4 @@ ConversationMemoryDep = Annotated[
     ConversationMemory,
     Depends(get_conversation_memory),
 ]
+AgentServiceDep = Annotated[AgentService, Depends(get_agent_service)]

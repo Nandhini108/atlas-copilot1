@@ -114,6 +114,10 @@ class AskStreamRequest(AskRequest):
     conversation_id: UUID
 
 
+class AgentStreamRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=4000)
+
+
 class AskResponse(BaseModel):
     answer: str
     citations: list[Citation] = Field(default_factory=list)

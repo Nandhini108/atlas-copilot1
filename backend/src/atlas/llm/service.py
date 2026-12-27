@@ -12,6 +12,10 @@ T = TypeVar("T", bound=BaseModel)
 class BudgetExceededError(Exception):
     """Raised when an LLM request exceeds its configured cost budget."""
 
+    def __init__(self, message: str, cost_usd: float = 0.0) -> None:
+        super().__init__(message)
+        self.cost_usd = cost_usd
+
 
 class LLMOutputError(Exception):
     """Raised when structured LLM output remains invalid after retries."""
@@ -55,7 +59,10 @@ class LLMService:
         response.cost_usd = self._calculate_response_cost(response)
 
         if response.cost_usd > self.max_request_cost_usd:
-            raise BudgetExceededError("LLM request cost limit exceeded")
+            raise BudgetExceededError(
+                "LLM request cost limit exceeded",
+                cost_usd=response.cost_usd,
+            )
 
         return response
 
@@ -76,9 +83,16 @@ class LLMService:
         schema: type[T],
         max_tokens: int = 500,
         max_retries: int = 2,
+        request_cost_limit_usd: float | None = None,
     ) -> tuple[T, LLMResponse]:
         messages = prompt
         total_cost = 0.0
+        request_limit = min(
+            self.max_request_cost_usd,
+            request_cost_limit_usd
+            if request_cost_limit_usd is not None
+            else self.max_request_cost_usd,
+        )
 
         for attempt in range(max_retries + 1):
             try:
@@ -91,8 +105,11 @@ class LLMService:
                 attempt_cost = self._calculate_response_cost(usage)
                 total_cost += attempt_cost
 
-                if total_cost > self.max_request_cost_usd:
-                    raise BudgetExceededError("LLM request cost limit exceeded")
+                if total_cost > request_limit:
+                    raise BudgetExceededError(
+                        "LLM request cost limit exceeded",
+                        cost_usd=total_cost,
+                    )
 
                 usage.cost_usd = total_cost
                 usage.attempts = attempt + 1

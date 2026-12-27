@@ -67,6 +67,15 @@ export function useChat(transport: StreamTransport) {
                             payload: sources,
                         });
                     },
+
+                    onAgentStep: (step) => {
+                        if (!mountedRef.current) return;
+
+                        dispatch({
+                            type: "AGENT_STEP_RECEIVED",
+                            payload: step,
+                        });
+                    },
                 });
 
                 if (!mountedRef.current) {

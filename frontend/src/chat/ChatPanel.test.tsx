@@ -112,4 +112,37 @@ describe('ChatPanel', () => {
             screen.getByText('Use the company VPN client.'),
         ).toBeInTheDocument()
     })
+
+    it('renders the agent decision log as it arrives', async () => {
+        const transport = vi.fn(async (_history, options) => {
+            options.onAgentStep?.({
+                step: 1,
+                action: 'calculator',
+                summary: 'Calculating the requested expression.',
+                tool_input: '6 * 7',
+                observation: 'Result: 42',
+                citations: [],
+            })
+            options.onToken('42')
+            return {
+                id: 'assistant-1',
+                role: 'assistant' as const,
+                content: '42',
+                status: 'sent' as const,
+            }
+        })
+
+        render(<ChatPanel transport={transport} />)
+
+        fireEvent.change(
+            screen.getByRole('textbox', { name: /message/i }),
+            { target: { value: 'What is 6 times 7?' } },
+        )
+        fireEvent.click(screen.getByRole('button', { name: /send/i }))
+
+        expect(
+            await screen.findByRole('list', { name: /agent decision log/i }),
+        ).toHaveTextContent('Step 1: Calculating the requested expression.')
+        expect(screen.getByText('Result: 42')).toBeInTheDocument()
+    })
 })
