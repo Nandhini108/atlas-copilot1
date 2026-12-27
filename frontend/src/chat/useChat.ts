@@ -15,7 +15,10 @@ export function useChat(transport: StreamTransport) {
     const mountedRef = useRef(true);
 
     const runStream = useCallback(
-        async (history: Message[]): Promise<boolean> => {
+        async (
+            history: Message[],
+            resumeRunId?: string,
+        ): Promise<boolean> => {
             if (controllerRef.current || !mountedRef.current) {
                 return false;
             }
@@ -28,6 +31,7 @@ export function useChat(transport: StreamTransport) {
                 role: "assistant",
                 content: "",
                 status: "streaming",
+                agentRunId: resumeRunId,
             };
 
             dispatch({ type: "CLEAR_ERROR" });
@@ -40,6 +44,7 @@ export function useChat(transport: StreamTransport) {
                 await transport(history, {
                     signal: controller.signal,
                     conversationId: conversationIdRef.current,
+                    resumeRunId,
 
                     onToken: (token) => {
                         if (!mountedRef.current) return;
@@ -74,6 +79,15 @@ export function useChat(transport: StreamTransport) {
                         dispatch({
                             type: "AGENT_STEP_RECEIVED",
                             payload: step,
+                        });
+                    },
+
+                    onAgentRunId: (runId) => {
+                        if (!mountedRef.current) return;
+
+                        dispatch({
+                            type: "AGENT_RUN_ID_RECEIVED",
+                            payload: runId,
                         });
                     },
                 });
@@ -153,11 +167,6 @@ export function useChat(transport: StreamTransport) {
 
         if (controller) {
             controller.abort();
-            controllerRef.current = null;
-
-            if (mountedRef.current) {
-                dispatch({ type: "STREAM_STOPPED" });
-            }
         }
     }, []);
 
@@ -180,6 +189,21 @@ export function useChat(transport: StreamTransport) {
 
         return runStream(state.messages);
     }, [state.messages, state.isLoading, runStream]);
+
+    const resumeAgent = useCallback(
+        async (runId: string): Promise<boolean> => {
+            if (
+                state.isLoading ||
+                controllerRef.current ||
+                !mountedRef.current
+            ) {
+                return false;
+            }
+
+            return runStream(state.messages, runId);
+        },
+        [state.messages, state.isLoading, runStream],
+    );
 
     const clearError = useCallback(() => {
         if (mountedRef.current) {
@@ -205,6 +229,7 @@ export function useChat(transport: StreamTransport) {
         send,
         stop,
         retry,
+        resumeAgent,
         clearError,
     };
 }

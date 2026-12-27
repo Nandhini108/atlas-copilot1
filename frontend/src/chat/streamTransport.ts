@@ -30,6 +30,8 @@ export interface StreamOptions {
     onStatus?: (status: string) => void;
     onSources?: (sources: Citation[]) => void;
     onAgentStep?: (step: AgentTraceStep) => void;
+    onAgentRunId?: (runId: string) => void;
+    resumeRunId?: string;
 }
 
 export type StreamTransport = (

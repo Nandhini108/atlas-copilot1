@@ -80,6 +80,24 @@ describe("chatReducer", () => {
         );
     });
 
+    it("stores the run ID for a resumable agent response", () => {
+        const started = chatReducer(initialChatState, {
+            type: "STREAM_STARTED",
+            payload: {
+                id: "assistant-1",
+                role: "assistant",
+                content: "",
+                status: "streaming",
+            },
+        });
+        const tracked = chatReducer(started, {
+            type: "AGENT_RUN_ID_RECEIVED",
+            payload: "run-1",
+        });
+
+        expect(tracked.messages[0].agentRunId).toBe("run-1");
+    });
+
     it("preserves partial response when streaming fails", () => {
         const assistant: Message = {
             id: "assistant-1",

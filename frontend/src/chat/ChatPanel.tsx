@@ -25,6 +25,7 @@ export default function ChatPanel({
         send,
         stop,
         retry,
+        resumeAgent,
         clearError,
     } = useChat(transport);
 
@@ -149,6 +150,21 @@ export default function ChatPanel({
                                 ))}
                             </ol>
                         ) : null}
+                        {message.role === "assistant" &&
+                            (message.status === "stopped" ||
+                                message.status === "failed") &&
+                            message.agentRunId && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        if (message.agentRunId) {
+                                            void resumeAgent(message.agentRunId);
+                                        }
+                                    }}
+                                >
+                                    Resume
+                                </button>
+                            )}
                     </div>
                 ))}
             </div>

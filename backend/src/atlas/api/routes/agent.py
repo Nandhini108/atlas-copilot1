@@ -1,6 +1,7 @@
 import asyncio
 import logging
 from collections.abc import AsyncGenerator
+from uuid import uuid4
 
 from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
@@ -22,7 +23,18 @@ async def stream_agent(
     store: StoreDep,
 ) -> StreamingResponse:
     async def generate() -> AsyncGenerator[str, None]:
-        yield sse_event("status", {"message": "Planning bounded agent run..."})
+        run_id = str(payload.run_id or uuid4())
+        yield sse_event(
+            "status",
+            {
+                "message": (
+                    "Resuming agent run..."
+                    if payload.resume
+                    else "Planning stateful agent run..."
+                ),
+                "run_id": run_id,
+            },
+        )
 
         try:
             async with asyncio.timeout(
@@ -31,6 +43,8 @@ async def stream_agent(
                 async for event in agent_service.stream(
                     question=payload.question,
                     records=store.all_records(),
+                    run_id=run_id,
+                    resume=payload.resume,
                 ):
                     if await request.is_disconnected():
                         logger.info("Agent stream client disconnected")

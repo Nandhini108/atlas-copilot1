@@ -1,13 +1,12 @@
-
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
 from atlas.api.deps import (
-    get_agent_service,
     get_conversation_memory,
     get_rag_service,
     get_settings,
@@ -26,10 +25,20 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     )
 
     try:
-        yield
+        settings.agent_checkpoint_path.parent.mkdir(
+            parents=True,
+            exist_ok=True,
+        )
+        async with AsyncSqliteSaver.from_conn_string(
+            str(settings.agent_checkpoint_path)
+        ) as checkpointer:
+            await checkpointer.setup()
+            app.state.agent_checkpointer = checkpointer
+            app.state.agent_service = None
+            yield
     finally:
         await app.state.http.aclose()
-        get_agent_service.cache_clear()
+        app.state.agent_service = None
         if get_rag_service.cache_info().currsize:
             await get_rag_service().close()
             get_rag_service.cache_clear()

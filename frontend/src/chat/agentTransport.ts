@@ -98,7 +98,10 @@ export const agentTransport: StreamTransport = async (
     const lastMessage = [...history]
         .reverse()
         .find((message) => message.role === "user");
-    if (!lastMessage || !lastMessage.content.trim()) {
+    if (
+        !options.resumeRunId &&
+        (!lastMessage || !lastMessage.content.trim())
+    ) {
         throw new Error("No user message provided.");
     }
 
@@ -108,7 +111,11 @@ export const agentTransport: StreamTransport = async (
             "Content-Type": "application/json",
             Accept: "text/event-stream",
         },
-        body: JSON.stringify({ question: lastMessage.content }),
+        body: JSON.stringify(
+            options.resumeRunId
+                ? { run_id: options.resumeRunId, resume: true }
+                : { question: lastMessage?.content },
+        ),
         signal: options.signal,
     });
     if (!response.ok) {
@@ -128,6 +135,9 @@ export const agentTransport: StreamTransport = async (
 
         switch (event.event) {
             case "status":
+                if (typeof payload.run_id === "string") {
+                    options.onAgentRunId?.(payload.run_id);
+                }
                 options.onStatus?.(
                     typeof payload.message === "string"
                         ? payload.message
@@ -158,6 +168,9 @@ export const agentTransport: StreamTransport = async (
                 break;
 
             case "done":
+                if (typeof payload.run_id === "string") {
+                    options.onAgentRunId?.(payload.run_id);
+                }
                 if (payload.citations !== undefined) {
                     if (
                         !Array.isArray(payload.citations) ||

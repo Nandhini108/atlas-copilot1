@@ -115,7 +115,19 @@ class AskStreamRequest(AskRequest):
 
 
 class AgentStreamRequest(BaseModel):
-    question: str = Field(min_length=3, max_length=4000)
+    question: str | None = Field(default=None, min_length=3, max_length=4000)
+    run_id: UUID | None = None
+    resume: bool = False
+
+    @model_validator(mode="after")
+    def validate_run_request(self) -> "AgentStreamRequest":
+        if self.resume and self.run_id is None:
+            raise ValueError("A run ID is required to resume an agent run.")
+        if not self.resume and self.run_id is not None:
+            raise ValueError("A run ID is only accepted when resuming.")
+        if not self.resume and self.question is None:
+            raise ValueError("A question is required for a new agent run.")
+        return self
 
 
 class AskResponse(BaseModel):

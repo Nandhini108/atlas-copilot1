@@ -11,9 +11,13 @@ from atlas.ingest.schema import CorpusRecord
 class FakeAgentService:
     async def stream(
         self,
-        question: str,
+        question: str | None,
         records: Sequence[CorpusRecord],
+        run_id: str,
+        resume: bool = False,
     ) -> AsyncIterator[AgentStreamEvent]:
+        assert not resume
+        assert run_id
         assert question == "What is 6 times 7?"
         yield AgentStreamEvent(
             kind="step",
@@ -58,6 +62,7 @@ def test_agent_stream_sends_live_steps_answer_and_run_summary() -> None:
     assert '"text": "42"' in response.text
     assert "event: done" in response.text
     assert '"stop_reason": "final"' in response.text
+    assert '"run_id":' in response.text
 
 
 def test_agent_stream_rejects_invalid_question() -> None:
@@ -65,6 +70,16 @@ def test_agent_stream_rejects_invalid_question() -> None:
         response = client.post(
             "/agent/stream",
             json={"question": ""},
+        )
+
+    assert response.status_code == 422
+
+
+def test_agent_stream_requires_run_id_when_resuming() -> None:
+    with TestClient(app) as client:
+        response = client.post(
+            "/agent/stream",
+            json={"resume": True},
         )
 
     assert response.status_code == 422

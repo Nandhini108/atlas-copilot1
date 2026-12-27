@@ -67,7 +67,7 @@ class AgentService:
                     "another decision.",
                 )
                 trace.append(guard)
-                self._log_step(run_id, guard)
+                self.log_step(run_id, guard)
                 yield AgentStreamEvent(kind="step", run_id=run_id, step=guard)
                 async for event in self._finish(
                     run_id,
@@ -83,7 +83,7 @@ class AgentService:
 
             try:
                 decision, usage = await self._llm_service.generate_structured(
-                    prompt=self._build_prompt(question, trace),
+                    prompt=self.build_prompt(question, trace),
                     schema=AgentDecision,
                     max_tokens=300,
                     max_retries=1,
@@ -98,7 +98,7 @@ class AgentService:
                     "agent steps were run.",
                 )
                 trace.append(guard)
-                self._log_step(run_id, guard)
+                self.log_step(run_id, guard)
                 yield AgentStreamEvent(kind="step", run_id=run_id, step=guard)
                 async for event in self._finish(
                     run_id,
@@ -121,7 +121,7 @@ class AgentService:
                     observation="The agent selected a final response.",
                 )
                 trace.append(step)
-                self._log_step(run_id, step)
+                self.log_step(run_id, step)
                 yield AgentStreamEvent(kind="step", run_id=run_id, step=step)
                 async for event in self._finish(
                     run_id,
@@ -146,7 +146,7 @@ class AgentService:
                 )
             else:
                 seen_tool_calls.add(call_key)
-                observation, new_citations = await self._run_tool(
+                observation, new_citations = await self.run_tool(
                     decision.action,
                     decision.tool_input,
                     records,
@@ -158,14 +158,14 @@ class AgentService:
                 step = AgentTraceStep(
                     step=step_number,
                     action=decision.action,
-                    summary=self._summary(decision.action),
+                    summary=self.summary(decision.action),
                     tool_input=decision.tool_input,
                     observation=observation[:MAX_OBSERVATION_LENGTH],
                     citations=new_citations,
                 )
 
             trace.append(step)
-            self._log_step(run_id, step)
+            self.log_step(run_id, step)
             yield AgentStreamEvent(kind="step", run_id=run_id, step=step)
 
         guard = self._guard_step(
@@ -174,7 +174,7 @@ class AgentService:
             f"The agent stopped after {self._max_steps} decision steps.",
         )
         trace.append(guard)
-        self._log_step(run_id, guard)
+        self.log_step(run_id, guard)
         yield AgentStreamEvent(kind="step", run_id=run_id, step=guard)
         async for event in self._finish(
             run_id,
@@ -187,7 +187,7 @@ class AgentService:
         ):
             yield event
 
-    async def _run_tool(
+    async def run_tool(
         self,
         action: str,
         tool_input: str,
@@ -251,14 +251,31 @@ class AgentService:
         raise ValueError("Unsupported agent action.")
 
     @staticmethod
-    def _log_step(run_id: str, step: AgentTraceStep) -> None:
+    def log_step(run_id: str, step: AgentTraceStep) -> None:
         logger.info(
             "Agent decision %s",
             json.dumps(step.model_dump(mode="json"), ensure_ascii=True),
             extra={"agent_run_id": run_id},
         )
 
-    def _build_prompt(
+    @staticmethod
+    def log_run_finished(
+        run_id: str,
+        step_count: int,
+        cost_usd: float,
+        stop_reason: str,
+    ) -> None:
+        logger.info(
+            "Agent run finished",
+            extra={
+                "agent_run_id": run_id,
+                "agent_steps": step_count,
+                "agent_cost_usd": round(cost_usd, 8),
+                "agent_stop_reason": stop_reason,
+            },
+        )
+
+    def build_prompt(
         self,
         question: str,
         trace: Sequence[AgentTraceStep],
@@ -287,7 +304,7 @@ class AgentService:
         )
 
     @staticmethod
-    def _summary(action: str) -> str:
+    def summary(action: str) -> str:
         return {
             "knowledge_search": "Searching the knowledge base.",
             "ticket_lookup": "Looking up the specified ticket.",
@@ -366,12 +383,9 @@ class AgentService:
             stop_reason=stop_reason,
             citations=list(citations.values()),
         )
-        logger.info(
-            "Agent run finished",
-            extra={
-                "agent_run_id": run_id,
-                "agent_steps": len(trace),
-                "agent_cost_usd": round(cost_usd, 8),
-                "agent_stop_reason": stop_reason,
-            },
+        AgentService.log_run_finished(
+            run_id,
+            len(trace),
+            cost_usd,
+            stop_reason,
         )

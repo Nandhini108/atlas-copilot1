@@ -6,12 +6,12 @@ from pathlib import Path
 from typing import Annotated
 
 import httpx
-from fastapi import Depends, Request
+from fastapi import Depends, HTTPException, Request, status
 from langchain_openai import ChatOpenAI
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from atlas.agents.service import AgentService
+from atlas.agents.graph import LangGraphAgentService
 from atlas.ingest.schema import (
     CorpusRecord,
     markdown_to_corpus_record,
@@ -49,6 +49,7 @@ class Settings(BaseSettings):
     )
     openai_timeout: float = 30.0
     chroma_persist_dir: Path = Path("data/chroma")
+    agent_checkpoint_path: Path = Path("data/agent-checkpoints.sqlite")
     embedding_model: str = Field(
         default="text-embedding-3-small",
         validation_alias="OPENAI_EMBEDDING_MODEL",
@@ -167,15 +168,27 @@ def get_conversation_memory() -> ConversationMemory:
     return ConversationMemory()
 
 
-@lru_cache
-def get_agent_service() -> AgentService:
+def get_agent_service(request: Request) -> LangGraphAgentService:
+    agent_service = getattr(request.app.state, "agent_service", None)
+    if agent_service is not None:
+        return agent_service
+
     settings = get_settings()
-    return AgentService(
+    if not settings.openai_api_key:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="OPENAI_API_KEY is required to run the agent.",
+        )
+
+    agent_service = LangGraphAgentService(
         llm_service=get_llm_service(),
         rag_service=get_rag_service(),
+        checkpointer=request.app.state.agent_checkpointer,
         max_steps=settings.agent_max_steps,
         cost_budget_usd=settings.llm_max_request_cost_usd,
     )
+    request.app.state.agent_service = agent_service
+    return agent_service
 
 
 @lru_cache
@@ -189,11 +202,7 @@ def get_rag_service() -> RagService:
             model=settings.embedding_model,
             timeout=settings.openai_timeout,
         ),
-        llm_service=(
-            get_llm_service()
-            if settings.openai_api_key
-            else None
-        ),
+        llm_service=(get_llm_service() if settings.openai_api_key else None),
         embedding_model=settings.embedding_model,
         streaming_model=(
             ChatOpenAI(
@@ -224,4 +233,7 @@ ConversationMemoryDep = Annotated[
     ConversationMemory,
     Depends(get_conversation_memory),
 ]
-AgentServiceDep = Annotated[AgentService, Depends(get_agent_service)]
+AgentServiceDep = Annotated[
+    LangGraphAgentService,
+    Depends(get_agent_service),
+]
