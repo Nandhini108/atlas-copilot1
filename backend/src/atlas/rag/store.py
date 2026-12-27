@@ -10,14 +10,19 @@ from atlas.rag.chunking import TextChunk
 
 @dataclass(frozen=True)
 class SearchResult:
+    id: str
     text: str
     metadata: Mapping[str, object]
     distance: float
 
 
 class ChromaVectorStore:
-    def __init__(self, path: Path) -> None:
-        self._client = chromadb.PersistentClient(path=str(path))
+    def __init__(self, path: Path | None) -> None:
+        self._client = (
+            chromadb.PersistentClient(path=str(path))
+            if path is not None
+            else chromadb.EphemeralClient()
+        )
         self._collection = self._client.get_or_create_collection(
             name="atlas_corpus",
             metadata={"hnsw:space": "cosine"},
@@ -106,25 +111,30 @@ class ChromaVectorStore:
         documents_result = result["documents"]
         metadatas_result = result["metadatas"]
         distances_result = result["distances"]
+        ids_result = result["ids"]
 
         if (
             documents_result is None
             or metadatas_result is None
             or distances_result is None
+            or ids_result is None
         ):
             raise RuntimeError("Vector store omitted requested search results.")
 
         documents = documents_result[0] if documents_result else []
         metadatas = metadatas_result[0] if metadatas_result else []
         distances = distances_result[0] if distances_result else []
+        ids = ids_result[0] if ids_result else []
 
         return [
             SearchResult(
+                id=chunk_id,
                 text=text,
                 metadata=metadata or {},
                 distance=float(distance),
             )
-            for text, metadata, distance in zip(
+            for chunk_id, text, metadata, distance in zip(
+                ids,
                 documents,
                 metadatas,
                 distances,

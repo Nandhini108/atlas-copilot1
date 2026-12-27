@@ -1,0 +1,699 @@
+{
+  "report_version": 1,
+  "evaluation_type": "offline deterministic retrieval benchmark",
+  "embedding_model": "local hashed-token vectors (no external API calls)",
+  "dataset": {
+    "corpus_documents": 8,
+    "questions": 8,
+    "top_k": 3
+  },
+  "versions": {
+    "v1": {
+      "version": "v1",
+      "top_k": 3,
+      "cases": 8,
+      "metrics": {
+        "context_precision": 0.5,
+        "context_recall": 0.5,
+        "faithfulness_proxy": 0.5,
+        "answer_relevance_proxy": 0.2854
+      },
+      "average_retrieval_latency_ms": 7.05,
+      "case_results": [
+        {
+          "case_id": "RAG001",
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.6,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 1,
+          "retrieved_document_ids": [
+            "kb:vpn#1"
+          ],
+          "retrieved_scores": [
+            0.2127
+          ]
+        },
+        {
+          "case_id": "RAG002",
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness_proxy": 0.0,
+          "answer_relevance_proxy": 0.0,
+          "retrieved_relevant_documents": 0,
+          "expected_documents": 1,
+          "retrieved_documents": 0,
+          "retrieved_document_ids": [],
+          "retrieved_scores": []
+        },
+        {
+          "case_id": "RAG003",
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.75,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 1,
+          "retrieved_document_ids": [
+            "kb:refund#1"
+          ],
+          "retrieved_scores": [
+            0.2332
+          ]
+        },
+        {
+          "case_id": "RAG004",
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.3333,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 1,
+          "retrieved_document_ids": [
+            "kb:replacement#1"
+          ],
+          "retrieved_scores": [
+            0.2182
+          ]
+        },
+        {
+          "case_id": "RAG005",
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness_proxy": 0.0,
+          "answer_relevance_proxy": 0.0,
+          "retrieved_relevant_documents": 0,
+          "expected_documents": 1,
+          "retrieved_documents": 0,
+          "retrieved_document_ids": [],
+          "retrieved_scores": []
+        },
+        {
+          "case_id": "RAG006",
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness_proxy": 0.0,
+          "answer_relevance_proxy": 0.0,
+          "retrieved_relevant_documents": 0,
+          "expected_documents": 1,
+          "retrieved_documents": 0,
+          "retrieved_document_ids": [],
+          "retrieved_scores": []
+        },
+        {
+          "case_id": "RAG007",
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.6,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 1,
+          "retrieved_document_ids": [
+            "kb:sso#1"
+          ],
+          "retrieved_scores": [
+            0.2962
+          ]
+        },
+        {
+          "case_id": "RAG008",
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness_proxy": 0.0,
+          "answer_relevance_proxy": 0.0,
+          "retrieved_relevant_documents": 0,
+          "expected_documents": 1,
+          "retrieved_documents": 0,
+          "retrieved_document_ids": [],
+          "retrieved_scores": []
+        }
+      ]
+    },
+    "hybrid": {
+      "version": "hybrid",
+      "top_k": 3,
+      "cases": 8,
+      "metrics": {
+        "context_precision": 0.5,
+        "context_recall": 1.0,
+        "faithfulness_proxy": 1.0,
+        "answer_relevance_proxy": 0.5205
+      },
+      "average_retrieval_latency_ms": 8.03,
+      "case_results": [
+        {
+          "case_id": "RAG001",
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.6,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 3,
+          "retrieved_document_ids": [
+            "kb:vpn#1",
+            "kb:email#1",
+            "kb:sso#1"
+          ],
+          "retrieved_scores": [
+            1.0,
+            0.9761,
+            0.9761
+          ]
+        },
+        {
+          "case_id": "RAG002",
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.4286,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 2,
+          "retrieved_document_ids": [
+            "kb:password#1",
+            "kb:email#1"
+          ],
+          "retrieved_scores": [
+            1.0,
+            0.9541
+          ]
+        },
+        {
+          "case_id": "RAG003",
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.75,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 2,
+          "retrieved_document_ids": [
+            "kb:refund#1",
+            "kb:replacement#1"
+          ],
+          "retrieved_scores": [
+            1.0,
+            0.9839
+          ]
+        },
+        {
+          "case_id": "RAG004",
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.5,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 2,
+          "retrieved_document_ids": [
+            "kb:replacement#1",
+            "kb:mfa#1"
+          ],
+          "retrieved_scores": [
+            1.0,
+            0.9685
+          ]
+        },
+        {
+          "case_id": "RAG005",
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.6,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 2,
+          "retrieved_document_ids": [
+            "kb:email#1",
+            "kb:sso#1"
+          ],
+          "retrieved_scores": [
+            0.9841,
+            0.9839
+          ]
+        },
+        {
+          "case_id": "RAG006",
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.4,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 3,
+          "retrieved_document_ids": [
+            "kb:mfa#1",
+            "kb:sso#1",
+            "kb:password#1"
+          ],
+          "retrieved_scores": [
+            1.0,
+            0.9607,
+            0.9472
+          ]
+        },
+        {
+          "case_id": "RAG007",
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.6,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 3,
+          "retrieved_document_ids": [
+            "kb:sso#1",
+            "kb:email#1",
+            "kb:vpn#1"
+          ],
+          "retrieved_scores": [
+            1.0,
+            0.9839,
+            0.9534
+          ]
+        },
+        {
+          "case_id": "RAG008",
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.2857,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 1,
+          "retrieved_document_ids": [
+            "kb:printer#1"
+          ],
+          "retrieved_scores": [
+            0.9692
+          ]
+        }
+      ]
+    },
+    "rerank": {
+      "version": "rerank",
+      "top_k": 3,
+      "cases": 8,
+      "metrics": {
+        "context_precision": 0.9375,
+        "context_recall": 1.0,
+        "faithfulness_proxy": 1.0,
+        "answer_relevance_proxy": 0.4997
+      },
+      "average_retrieval_latency_ms": 8.1,
+      "case_results": [
+        {
+          "case_id": "RAG001",
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.6,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 1,
+          "retrieved_document_ids": [
+            "kb:vpn#1"
+          ],
+          "retrieved_scores": [
+            0.888
+          ]
+        },
+        {
+          "case_id": "RAG002",
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.4286,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 1,
+          "retrieved_document_ids": [
+            "kb:password#1"
+          ],
+          "retrieved_scores": [
+            0.8486
+          ]
+        },
+        {
+          "case_id": "RAG003",
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.75,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 1,
+          "retrieved_document_ids": [
+            "kb:refund#1"
+          ],
+          "retrieved_scores": [
+            0.915
+          ]
+        },
+        {
+          "case_id": "RAG004",
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.3333,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 1,
+          "retrieved_document_ids": [
+            "kb:replacement#1"
+          ],
+          "retrieved_scores": [
+            0.8283
+          ]
+        },
+        {
+          "case_id": "RAG005",
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.6,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 1,
+          "retrieved_document_ids": [
+            "kb:email#1"
+          ],
+          "retrieved_scores": [
+            0.8749
+          ]
+        },
+        {
+          "case_id": "RAG006",
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.4,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 1,
+          "retrieved_document_ids": [
+            "kb:mfa#1"
+          ],
+          "retrieved_scores": [
+            0.838
+          ]
+        },
+        {
+          "case_id": "RAG007",
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.6,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 2,
+          "retrieved_document_ids": [
+            "kb:sso#1",
+            "kb:email#1"
+          ],
+          "retrieved_scores": [
+            0.894,
+            0.8165
+          ]
+        },
+        {
+          "case_id": "RAG008",
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.2857,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 1,
+          "retrieved_document_ids": [
+            "kb:printer#1"
+          ],
+          "retrieved_scores": [
+            0.8033
+          ]
+        }
+      ]
+    },
+    "v2": {
+      "version": "v2",
+      "top_k": 3,
+      "cases": 8,
+      "metrics": {
+        "context_precision": 1.0,
+        "context_recall": 1.0,
+        "faithfulness_proxy": 1.0,
+        "answer_relevance_proxy": 0.4997
+      },
+      "average_retrieval_latency_ms": 7.5,
+      "case_results": [
+        {
+          "case_id": "RAG001",
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.6,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 1,
+          "retrieved_document_ids": [
+            "kb:vpn#1"
+          ],
+          "retrieved_scores": [
+            0.9004
+          ]
+        },
+        {
+          "case_id": "RAG002",
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.4286,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 1,
+          "retrieved_document_ids": [
+            "kb:password#1"
+          ],
+          "retrieved_scores": [
+            0.8455
+          ]
+        },
+        {
+          "case_id": "RAG003",
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.75,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 1,
+          "retrieved_document_ids": [
+            "kb:refund#1"
+          ],
+          "retrieved_scores": [
+            0.9125
+          ]
+        },
+        {
+          "case_id": "RAG004",
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.3333,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 1,
+          "retrieved_document_ids": [
+            "kb:replacement#1"
+          ],
+          "retrieved_scores": [
+            0.8247
+          ]
+        },
+        {
+          "case_id": "RAG005",
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.6,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 1,
+          "retrieved_document_ids": [
+            "kb:email#1"
+          ],
+          "retrieved_scores": [
+            0.8944
+          ]
+        },
+        {
+          "case_id": "RAG006",
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.4,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 1,
+          "retrieved_document_ids": [
+            "kb:mfa#1"
+          ],
+          "retrieved_scores": [
+            0.838
+          ]
+        },
+        {
+          "case_id": "RAG007",
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.6,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 1,
+          "retrieved_document_ids": [
+            "kb:sso#1"
+          ],
+          "retrieved_scores": [
+            0.9045
+          ]
+        },
+        {
+          "case_id": "RAG008",
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness_proxy": 1.0,
+          "answer_relevance_proxy": 0.2857,
+          "retrieved_relevant_documents": 1,
+          "expected_documents": 1,
+          "retrieved_documents": 1,
+          "retrieved_document_ids": [
+            "kb:printer#1"
+          ],
+          "retrieved_scores": [
+            0.8033
+          ]
+        }
+      ]
+    }
+  },
+  "lift": {
+    "context_precision": {
+      "v1": 0.5,
+      "v2": 1.0,
+      "absolute_lift": 0.5,
+      "percentage_point_lift": 50.0
+    },
+    "context_recall": {
+      "v1": 0.5,
+      "v2": 1.0,
+      "absolute_lift": 0.5,
+      "percentage_point_lift": 50.0
+    },
+    "faithfulness_proxy": {
+      "v1": 0.5,
+      "v2": 1.0,
+      "absolute_lift": 0.5,
+      "percentage_point_lift": 50.0
+    },
+    "answer_relevance_proxy": {
+      "v1": 0.2854,
+      "v2": 0.4997,
+      "absolute_lift": 0.2143,
+      "percentage_point_lift": 21.43
+    }
+  },
+  "stage_lift": {
+    "v1_to_hybrid": {
+      "context_precision": {
+        "v1": 0.5,
+        "v2": 0.5,
+        "absolute_lift": 0.0,
+        "percentage_point_lift": 0.0
+      },
+      "context_recall": {
+        "v1": 0.5,
+        "v2": 1.0,
+        "absolute_lift": 0.5,
+        "percentage_point_lift": 50.0
+      },
+      "faithfulness_proxy": {
+        "v1": 0.5,
+        "v2": 1.0,
+        "absolute_lift": 0.5,
+        "percentage_point_lift": 50.0
+      },
+      "answer_relevance_proxy": {
+        "v1": 0.2854,
+        "v2": 0.5205,
+        "absolute_lift": 0.2351,
+        "percentage_point_lift": 23.51
+      }
+    },
+    "hybrid_to_rerank": {
+      "context_precision": {
+        "v1": 0.5,
+        "v2": 0.9375,
+        "absolute_lift": 0.4375,
+        "percentage_point_lift": 43.75
+      },
+      "context_recall": {
+        "v1": 1.0,
+        "v2": 1.0,
+        "absolute_lift": 0.0,
+        "percentage_point_lift": 0.0
+      },
+      "faithfulness_proxy": {
+        "v1": 1.0,
+        "v2": 1.0,
+        "absolute_lift": 0.0,
+        "percentage_point_lift": 0.0
+      },
+      "answer_relevance_proxy": {
+        "v1": 0.5205,
+        "v2": 0.4997,
+        "absolute_lift": -0.0208,
+        "percentage_point_lift": -2.08
+      }
+    },
+    "rerank_to_v2": {
+      "context_precision": {
+        "v1": 0.9375,
+        "v2": 1.0,
+        "absolute_lift": 0.0625,
+        "percentage_point_lift": 6.25
+      },
+      "context_recall": {
+        "v1": 1.0,
+        "v2": 1.0,
+        "absolute_lift": 0.0,
+        "percentage_point_lift": 0.0
+      },
+      "faithfulness_proxy": {
+        "v1": 1.0,
+        "v2": 1.0,
+        "absolute_lift": 0.0,
+        "percentage_point_lift": 0.0
+      },
+      "answer_relevance_proxy": {
+        "v1": 0.4997,
+        "v2": 0.4997,
+        "absolute_lift": 0.0,
+        "percentage_point_lift": 0.0
+      }
+    }
+  },
+  "metric_notes": {
+    "context_precision": "Fraction of retrieved document IDs labeled relevant.",
+    "context_recall": "Fraction of expected relevant document IDs retrieved.",
+    "faithfulness_proxy": "Expected answer-term coverage in retrieved relevant passages; not an LLM faithfulness judge.",
+    "answer_relevance_proxy": "Question-token coverage in retrieved passages; not a generated answer relevance judge.",
+    "limitations": "This reproducible offline benchmark isolates retrieval changes. It does not call the answer model, measure production embeddings, or prove live answer quality. Validate v2 with the deployed embedding and answer models before production rollout."
+  }
+}

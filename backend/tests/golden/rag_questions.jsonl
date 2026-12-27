@@ -1,0 +1,8 @@
+{"id":"RAG001","question":"How do I access the company network when working remotely?","expected_document_ids":["kb:vpn#1"],"expected_answer_terms":["atlas secure","remote access"]}
+{"id":"RAG002","question":"I'm locked out and can't get into my account","expected_document_ids":["kb:password#1"],"expected_answer_terms":["reset your password","account access"]}
+{"id":"RAG003","question":"Can I reclaim my money for an eligible order?","expected_document_ids":["kb:refund#1"],"expected_answer_terms":["refund","30 days"]}
+{"id":"RAG004","question":"The product arrived damaged; how can I get a new one?","expected_document_ids":["kb:replacement#1"],"expected_answer_terms":["replacement","order number"]}
+{"id":"RAG005","question":"How do I configure work mail on my phone?","expected_document_ids":["kb:email#1"],"expected_answer_terms":["device settings","multi-factor"]}
+{"id":"RAG006","question":"My identity verification code is late, what should I do?","expected_document_ids":["kb:mfa#1"],"expected_answer_terms":["backup code","identity team"]}
+{"id":"RAG007","question":"Company sign-on is down for everyone","expected_document_ids":["kb:sso#1"],"expected_answer_terms":["identity service","service desk"]}
+{"id":"RAG008","question":"Why are the pages from the office printer so pale?","expected_document_ids":["kb:printer#1"],"expected_answer_terms":["low toner","cartridge"]}

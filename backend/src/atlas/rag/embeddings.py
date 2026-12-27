@@ -1,6 +1,15 @@
 from collections.abc import Sequence
+from typing import Protocol
 
 from openai import AsyncOpenAI
+
+
+class EmbeddingProvider(Protocol):
+    async def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        ...
+
+    async def close(self) -> None:
+        ...
 
 
 class EmbeddingConfigurationError(RuntimeError):

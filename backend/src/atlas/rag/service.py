@@ -2,11 +2,13 @@ import asyncio
 import re
 from collections.abc import Sequence
 from hashlib import sha256
+from typing import Literal
 
 from atlas.ingest.schema import CorpusRecord
 from atlas.llm.service import LLMService
 from atlas.rag.chunking import TextChunk, chunk_record, record_fingerprint
-from atlas.rag.embeddings import OpenAIEmbedder
+from atlas.rag.embeddings import EmbeddingProvider
+from atlas.rag.retrieval import hybrid_rerank, rewrite_query
 from atlas.rag.schemas import AskCitationCandidate, AskResult, Citation, GroundedAnswer
 from atlas.rag.store import ChromaVectorStore
 
@@ -22,7 +24,7 @@ class RagService:
     def __init__(
         self,
         vector_store: ChromaVectorStore,
-        embedder: OpenAIEmbedder,
+        embedder: EmbeddingProvider,
         llm_service: LLMService | None,
         chunk_size: int = 1000,
         chunk_overlap: int = 150,
@@ -45,61 +47,17 @@ class RagService:
         kind: str | None = None,
         metadata_filters: dict[str, str] | None = None,
     ) -> AskResult:
-        if not records:
-            return AskResult(answer=NO_ANSWER, no_answer=True)
-
-        await self._sync_index(records)
-
-        query_embedding = await self._embedder.embed([question])
-
-        if len(query_embedding) != 1:
-            raise RuntimeError("Embedding provider returned an invalid query result.")
-
-        filters: dict[str, str] = {}
-
-        if source is not None:
-            filters["source"] = source
-
-        if kind is not None:
-            filters["kind"] = kind
-
-        filters.update(
-            {
-                f"meta_{key}": value
-                for key, value in (metadata_filters or {}).items()
-            }
+        candidates = await self.retrieve(
+            question=question,
+            records=records,
+            top_k=top_k,
+            source=source,
+            kind=kind,
+            metadata_filters=metadata_filters,
+            version="v2",
         )
 
-        results = await asyncio.to_thread(
-            self._vector_store.search,
-            query_embedding[0],
-            top_k,
-            filters,
-        )
-
-        candidates: list[AskCitationCandidate] = []
-
-        for result in results:
-            score = max(0.0, min(1.0, 1.0 - result.distance))
-
-            if score < MIN_RELEVANCE_SCORE:
-                continue
-
-            metadata = result.metadata
-            candidates.append(
-                AskCitationCandidate.model_validate(
-                    {
-                        "number": len(candidates) + 1,
-                        "document_id": metadata["document_id"],
-                        "title": metadata["title"],
-                        "source": metadata["source"],
-                        "excerpt": result.text,
-                        "score": score,
-                    }
-                )
-            )
-
-        if not candidates:
+        if not candidates or candidates[0].score < MIN_RELEVANCE_SCORE:
             return AskResult(answer=NO_ANSWER, no_answer=True)
 
         if self._llm_service is None:
@@ -150,6 +108,126 @@ class RagService:
             citations=citations,
             no_answer=False,
         )
+
+    async def retrieve(
+        self,
+        question: str,
+        records: Sequence[CorpusRecord],
+        top_k: int = 4,
+        source: str | None = None,
+        kind: str | None = None,
+        metadata_filters: dict[str, str] | None = None,
+        version: Literal["v1", "hybrid", "rerank", "v2"] = "v2",
+    ) -> list[AskCitationCandidate]:
+        if not records:
+            return []
+
+        await self.index(records)
+
+        retrieval_query = (
+            rewrite_query(question)
+            if version == "v2"
+            else question
+        )
+        query_embedding = await self._embedder.embed([retrieval_query])
+
+        if len(query_embedding) != 1:
+            raise RuntimeError("Embedding provider returned an invalid query result.")
+
+        filters: dict[str, str] = {}
+
+        if source is not None:
+            filters["source"] = source
+
+        if kind is not None:
+            filters["kind"] = kind
+
+        filters.update(
+            {
+                f"meta_{key}": value
+                for key, value in (metadata_filters or {}).items()
+            }
+        )
+
+        candidate_limit = (
+            top_k
+            if version == "v1"
+            else max(top_k * 4, top_k)
+        )
+        results = await asyncio.to_thread(
+            self._vector_store.search,
+            query_embedding[0],
+            candidate_limit,
+            filters,
+        )
+
+        if version != "v1":
+            filtered_records = [
+                record
+                for record in records
+                if (source is None or record.source == source)
+                and (kind is None or record.kind == kind)
+                and all(
+                    record.metadata.get(key) == value
+                    for key, value in (metadata_filters or {}).items()
+                )
+            ]
+            chunks = [
+                chunk
+                for record in filtered_records
+                for chunk in chunk_record(
+                    record,
+                    chunk_size=self._chunk_size,
+                    overlap=self._chunk_overlap,
+                )
+            ]
+            ranked_results = hybrid_rerank(
+                query=question,
+                vector_results=results,
+                chunks=chunks,
+                limit=top_k,
+                candidate_limit=candidate_limit,
+                retrieval_query=retrieval_query,
+                rerank=version in {"rerank", "v2"},
+            )
+        else:
+            ranked_results = [
+                (
+                    result,
+                    max(0.0, min(1.0, 1.0 - result.distance)),
+                )
+                for result in results[:top_k]
+            ]
+
+        candidates: list[AskCitationCandidate] = []
+        for result, score in ranked_results:
+            vector_score = max(0.0, min(1.0, 1.0 - result.distance))
+            if (
+                score <= 0
+                or (
+                    version == "v1"
+                    and vector_score < MIN_RELEVANCE_SCORE
+                )
+            ):
+                continue
+
+            metadata = result.metadata
+            candidates.append(
+                AskCitationCandidate.model_validate(
+                    {
+                        "number": len(candidates) + 1,
+                        "document_id": metadata["document_id"],
+                        "title": metadata["title"],
+                        "source": metadata["source"],
+                        "excerpt": result.text,
+                        "score": score,
+                    }
+                )
+            )
+        return candidates
+
+    async def index(self, records: Sequence[CorpusRecord]) -> None:
+        await self._sync_index(records)
 
     async def _sync_index(self, records: Sequence[CorpusRecord]) -> None:
         async with self._index_lock:
