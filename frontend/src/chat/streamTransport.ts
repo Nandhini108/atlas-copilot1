@@ -1,5 +1,5 @@
 
-import type { Message } from "./chatReducer";
+import type { Citation, Message } from "./chatReducer";
 import { readSSE } from "../api/sse";
 
 const REQUEST_TIMEOUT_MS = 8_000;
@@ -27,6 +27,7 @@ export interface StreamOptions {
     signal: AbortSignal;
     onToken: (token: string) => void;
     onStatus?: (status: string) => void;
+    onSources?: (sources: Citation[]) => void;
 }
 
 export type StreamTransport = (

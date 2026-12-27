@@ -477,6 +477,29 @@
   text-decoration: underline;
 }
 
+.citation-list {
+  margin: 12px 0 0;
+  padding: 10px 0 0 22px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.citation-list li + li {
+  margin-top: 8px;
+}
+
+.citation-list a {
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.citation-list p {
+  margin: 3px 0 0;
+  color: #475569;
+  font-size: 12px;
+}
+
 .message-content code {
   padding: 2px 6px;
   border-radius: 5px;

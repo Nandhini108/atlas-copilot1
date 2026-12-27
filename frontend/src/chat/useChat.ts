@@ -56,6 +56,15 @@ export function useChat(transport: StreamTransport) {
                             payload: status,
                         });
                     },
+
+                    onSources: (sources) => {
+                        if (!mountedRef.current) return;
+
+                        dispatch({
+                            type: "CITATIONS_RECEIVED",
+                            payload: sources,
+                        });
+                    },
                 });
 
                 if (!mountedRef.current) {

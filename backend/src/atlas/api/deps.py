@@ -1,3 +1,6 @@
+from __future__ import annotations
+
+from collections.abc import Sequence
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated
@@ -16,6 +19,9 @@ from atlas.ingest.schemas import validate_ticket_rows
 from atlas.ingest.sources import load_config, read_csv, read_markdown
 from atlas.llm.openai_provider import OpenAIProvider
 from atlas.llm.service import LLMService
+from atlas.rag.embeddings import OpenAIEmbedder
+from atlas.rag.service import RagService
+from atlas.rag.store import ChromaVectorStore
 
 
 class Settings(BaseSettings):
@@ -39,6 +45,11 @@ class Settings(BaseSettings):
         validation_alias="OPENAI_MODEL",
     )
     openai_timeout: float = 30.0
+    chroma_persist_dir: Path = Path("data/chroma")
+    embedding_model: str = Field(
+        default="text-embedding-3-small",
+        validation_alias="OPENAI_EMBEDDING_MODEL",
+    )
     llm_max_retries: int = Field(default=2, ge=0, le=5)
     llm_max_request_cost_usd: float = Field(default=0.02, gt=0)
     llm_input_cost_per_1m_usd: float = Field(default=0.40, ge=0)
@@ -68,6 +79,9 @@ class DocumentStore:
 
     def get(self, doc_id: str) -> CorpusRecord | None:
         return self._records.get(doc_id)
+
+    def all_records(self) -> Sequence[CorpusRecord]:
+        return list(self._records.values())
 
 
 def load_initial_documents(settings: Settings) -> DocumentStore:
@@ -131,8 +145,29 @@ def get_llm_service() -> LLMService:
     )
 
 
+@lru_cache
+def get_rag_service() -> RagService:
+    settings = get_settings()
+
+    return RagService(
+        vector_store=ChromaVectorStore(settings.chroma_persist_dir),
+        embedder=OpenAIEmbedder(
+            api_key=settings.openai_api_key,
+            model=settings.embedding_model,
+            timeout=settings.openai_timeout,
+        ),
+        llm_service=(
+            get_llm_service()
+            if settings.openai_api_key
+            else None
+        ),
+        embedding_model=settings.embedding_model,
+    )
+
+
 SourcesConfigDep = Annotated[dict, Depends(get_sources_config)]
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 StoreDep = Annotated[DocumentStore, Depends(get_store)]
 HttpDep = Annotated[httpx.AsyncClient, Depends(get_http)]
 LLMServiceDep = Annotated[LLMService, Depends(get_llm_service)]
+RagServiceDep = Annotated[RagService, Depends(get_rag_service)]

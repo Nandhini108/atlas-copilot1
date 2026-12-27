@@ -66,4 +66,50 @@ describe('ChatPanel', () => {
 
         expect(screen.getByText('Test question')).toBeInTheDocument()
     })
+
+    it('renders citations as clickable sources', async () => {
+        const transport = vi.fn(async (_history, options) => {
+            const citation = {
+                number: 1,
+                document_id: 'kb:vpn#1',
+                title: 'VPN guide',
+                source: 'markdown' as const,
+                excerpt: 'Use the company VPN client.',
+                score: 0.91,
+            }
+
+            options.onSources?.([citation])
+            options.onToken('Use the VPN guide. [1]')
+
+            return {
+                id: 'assistant-1',
+                role: 'assistant' as const,
+                content: 'Use the VPN guide. [1]',
+                citations: [citation],
+                status: 'sent' as const,
+            }
+        })
+
+        render(<ChatPanel transport={transport} />)
+
+        fireEvent.change(
+            screen.getByRole('textbox', { name: /message/i }),
+            { target: { value: 'How do I connect to VPN?' } },
+        )
+        fireEvent.click(screen.getByRole('button', { name: /send/i }))
+
+        const sourceLink = await screen.findByRole('link', {
+            name: /vpn guide/i,
+        })
+        expect(sourceLink).toHaveAttribute(
+            'href',
+            '/api/documents/kb%3Avpn%231',
+        )
+        expect(
+            screen.getByRole('link', { name: '1' }),
+        ).toHaveAttribute('href', '/api/documents/kb%3Avpn%231')
+        expect(
+            screen.getByText('Use the company VPN client.'),
+        ).toBeInTheDocument()
+    })
 })

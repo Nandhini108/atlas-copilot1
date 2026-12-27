@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { apiBaseUrl } from "../api/client";
 import { useChat } from "./useChat";
-import { streamTransport } from "./streamTransport";
+import { ragTransport } from "./ragTransport";
 import type { StreamTransport } from "./streamTransport";
 import ChatInput from "./ChatInput";
 import ReactMarkdown from "react-markdown";
@@ -12,7 +13,7 @@ interface ChatPanelProps {
 
 export default function ChatPanel({
     conversationTitle = "Atlas Copilot",
-    transport = streamTransport,
+    transport = ragTransport,
 }: ChatPanelProps) {
     const [input, setInput] = useState("");
 
@@ -87,7 +88,23 @@ export default function ChatPanel({
                                         ),
                                     }}
                                 >
-                                    {message.content}
+                                    {message.citations?.length
+                                        ? message.content.replace(
+                                            /\[(\d+)\]/g,
+                                            (marker, number: string) => {
+                                                const citation =
+                                                    message.citations?.find(
+                                                        (item) =>
+                                                            item.number ===
+                                                            Number(number),
+                                                    );
+
+                                                return citation
+                                                    ? `[${number}](${apiBaseUrl}/documents/${encodeURIComponent(citation.document_id)})`
+                                                    : marker;
+                                            },
+                                        )
+                                        : message.content}
                                 </ReactMarkdown>
                             ) : message.status === "streaming" ? (
                                 <span className="typing-indicator">
@@ -95,6 +112,24 @@ export default function ChatPanel({
                                 </span>
                             ) : null}
                         </div>
+
+                        {message.citations?.length ? (
+                            <ol className="citation-list" aria-label="Sources">
+                                {message.citations.map((citation) => (
+                                    <li key={citation.number}>
+                                        <a
+                                            href={`${apiBaseUrl}/documents/${encodeURIComponent(citation.document_id)}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+                                            [{citation.number}] {citation.title}
+                                        </a>
+                                        <span> · {citation.source}</span>
+                                        <p>{citation.excerpt}</p>
+                                    </li>
+                                ))}
+                            </ol>
+                        ) : null}
                     </div>
                 ))}
             </div>

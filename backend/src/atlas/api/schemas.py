@@ -1,9 +1,16 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 from atlas.llm.schemas import TicketSummary
+from atlas.rag.schemas import Citation
 
 SourceType = Literal["markdown", "csv", "api"]
 
@@ -78,3 +85,31 @@ class TelemetryOut(BaseModel):
 class SummarizeOut(BaseModel):
     summary: TicketSummary
     telemetry: TelemetryOut
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=4000)
+    top_k: int = Field(default=4, ge=1, le=10)
+    source: SourceType | None = None
+    kind: Literal["document", "ticket"] | None = None
+    metadata_filters: dict[str, str] = Field(default_factory=dict, max_length=8)
+
+    @field_validator("metadata_filters")
+    @classmethod
+    def validate_metadata_filters(
+        cls,
+        filters: dict[str, str],
+    ) -> dict[str, str]:
+        for key, value in filters.items():
+            if not key.isascii() or not key.isidentifier() or not value.strip():
+                raise ValueError(
+                    "Metadata filters must use identifier keys and non-empty values."
+                )
+
+        return filters
+
+
+class AskResponse(BaseModel):
+    answer: str
+    citations: list[Citation] = Field(default_factory=list)
+    no_answer: bool

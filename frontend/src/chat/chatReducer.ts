@@ -4,6 +4,16 @@ export interface Message {
     role: "user" | "assistant";
     content: string;
     status?: "sending" | "sent" | "streaming" | "stopped" | "failed";
+    citations?: Citation[];
+}
+
+export interface Citation {
+    number: number;
+    document_id: string;
+    title: string;
+    source: "markdown" | "csv" | "api";
+    excerpt: string;
+    score: number;
 }
 
 export interface ChatState {
@@ -17,6 +27,7 @@ export type ChatAction =
     | { type: "MESSAGE_SENT"; payload: Message }
     | { type: "STREAM_STARTED"; payload: Message }
     | { type: "TOKEN_RECEIVED"; payload: string }
+    | { type: "CITATIONS_RECEIVED"; payload: Citation[] }
     | { type: "STREAM_COMPLETED" }
     | { type: "STREAM_STOPPED" }
     | { type: "STREAM_FAILED"; payload: string }
@@ -62,6 +73,23 @@ export function chatReducer(
             messages[lastIndex] = {
                 ...lastMessage,
                 content: lastMessage.content + action.payload,
+            };
+
+            return { ...state, messages };
+        }
+
+        case "CITATIONS_RECEIVED": {
+            const messages = [...state.messages];
+            const lastIndex = messages.length - 1;
+            const lastMessage = messages[lastIndex];
+
+            if (!lastMessage || lastMessage.role !== "assistant") {
+                return state;
+            }
+
+            messages[lastIndex] = {
+                ...lastMessage,
+                citations: action.payload,
             };
 
             return { ...state, messages };
