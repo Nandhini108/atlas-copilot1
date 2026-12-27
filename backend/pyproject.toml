@@ -10,6 +10,7 @@ requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.168.0",
     "httpx>=0.29.0",
+    "jinja2>=3.1.6",
     "openai>=3.69.1",
     "pandas>=3.1.2",
     "pyarrow>=26.0.1",
@@ -43,3 +44,10 @@ extend-exclude = ["Documents"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+markers = [
+    "golden: real-model prompt regression tests requiring API credentials",
+]

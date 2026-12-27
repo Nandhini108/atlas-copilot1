@@ -1,0 +1,313 @@
+{
+  "prompt_version": "ticket-summary-v2",
+  "model": "gpt-4.1-mini",
+  "total_cases": 15,
+  "evaluated_cases": 15,
+  "completed": true,
+  "severity_accuracy": 0.7333,
+  "category_accuracy": 0.1333,
+  "exact_match_accuracy": 0.1333,
+  "average_latency_ms": 3464.87,
+  "total_cost_usd": 0.0058612,
+  "results": [
+    {
+      "id": "SUM001",
+      "success": true,
+      "severity_match": true,
+      "category_match": false,
+      "exact_match": false,
+      "latency_ms": 3236.53,
+      "cost_usd": 0.00039040000000000006,
+      "actual": {
+        "severity": "high",
+        "category": "Corporate VPN Connectivity Failure",
+        "entities": [
+          "Corporate VPN",
+          "Security Update",
+          "Internal Applications",
+          "Remote Employees"
+        ],
+        "summary": "Users are unable to connect to the corporate VPN following a security update, preventing remote employees from accessing internal applications."
+      },
+      "error": null
+    },
+    {
+      "id": "SUM002",
+      "success": true,
+      "severity_match": true,
+      "category_match": false,
+      "exact_match": false,
+      "latency_ms": 2952.24,
+      "cost_usd": 0.00038,
+      "actual": {
+        "severity": "low",
+        "category": "Printer Low Toner Warning",
+        "entities": [
+          "Office Printer",
+          "Toner",
+          "Printing"
+        ],
+        "summary": "User reports that the office printer displays a low toner warning, although printing continues to function normally."
+      },
+      "error": null
+    },
+    {
+      "id": "SUM003",
+      "success": true,
+      "severity_match": true,
+      "category_match": true,
+      "exact_match": true,
+      "latency_ms": 6727.32,
+      "cost_usd": 0.00038120000000000005,
+      "actual": {
+        "severity": "urgent",
+        "category": "Production Database Outage",
+        "entities": [
+          "Production Database",
+          "Business Applications",
+          "Database Connections"
+        ],
+        "summary": "The production database is unavailable, causing multiple business applications to fail due to inability to establish database connections."
+      },
+      "error": null
+    },
+    {
+      "id": "SUM004",
+      "success": true,
+      "severity_match": true,
+      "category_match": false,
+      "exact_match": false,
+      "latency_ms": 3068.76,
+      "cost_usd": 0.0003836,
+      "actual": {
+        "severity": "high",
+        "category": "Email Authentication Service Failure",
+        "entities": [
+          "Email",
+          "Authentication Service"
+        ],
+        "summary": "Several employees are unable to access their email accounts due to intermittent failures in the authentication service, causing significant disruption to the email service."
+      },
+      "error": null
+    },
+    {
+      "id": "SUM005",
+      "success": true,
+      "severity_match": true,
+      "category_match": true,
+      "exact_match": true,
+      "latency_ms": 3241.66,
+      "cost_usd": 0.00037880000000000005,
+      "actual": {
+        "severity": "low",
+        "category": "Software Installation Request",
+        "entities": [
+          "PDF Reader",
+          "Workstation"
+        ],
+        "summary": "An employee requested the installation of an approved PDF reader on their workstation. There is no impact on business services."
+      },
+      "error": null
+    },
+    {
+      "id": "SUM006",
+      "success": true,
+      "severity_match": false,
+      "category_match": false,
+      "exact_match": false,
+      "latency_ms": 2567.95,
+      "cost_usd": 0.00038360000000000005,
+      "actual": {
+        "severity": "high",
+        "category": "HR Portal Slow Response",
+        "entities": [
+          "HR Portal",
+          "Internal HR System"
+        ],
+        "summary": "The internal HR portal is experiencing slow response times affecting all employees, hindering their ability to submit leave requests efficiently."
+      },
+      "error": null
+    },
+    {
+      "id": "SUM007",
+      "success": true,
+      "severity_match": true,
+      "category_match": false,
+      "exact_match": false,
+      "latency_ms": 3103.16,
+      "cost_usd": 0.0004132,
+      "actual": {
+        "severity": "urgent",
+        "category": "Ransomware Incident on Production Server",
+        "entities": [
+          "Ransomware",
+          "Production Server",
+          "Security Operations",
+          "Unauthorized File Encryption"
+        ],
+        "summary": "A suspected ransomware incident has been detected on a critical production server with possible unauthorized file encryption reported by security operations, posing a critical security threat to business operations."
+      },
+      "error": null
+    },
+    {
+      "id": "SUM008",
+      "success": true,
+      "severity_match": true,
+      "category_match": false,
+      "exact_match": false,
+      "latency_ms": 2984.71,
+      "cost_usd": 0.0003912,
+      "actual": {
+        "severity": "medium",
+        "category": "Shared Folder Permission Restriction",
+        "entities": [
+          "Shared Project Folder",
+          "User Account",
+          "Permissions"
+        ],
+        "summary": "One employee is unable to access a shared project folder due to missing required permissions on their user account, disrupting their normal workflow."
+      },
+      "error": null
+    },
+    {
+      "id": "SUM009",
+      "success": true,
+      "severity_match": true,
+      "category_match": false,
+      "exact_match": false,
+      "latency_ms": 4669.76,
+      "cost_usd": 0.00038880000000000007,
+      "actual": {
+        "severity": "high",
+        "category": "Office-Wide Wi-Fi Outage",
+        "entities": [
+          "Wi-Fi",
+          "Network",
+          "Cloud Applications"
+        ],
+        "summary": "The office Wi-Fi connection is unavailable across the entire building, preventing employees from accessing network resources and cloud applications."
+      },
+      "error": null
+    },
+    {
+      "id": "SUM010",
+      "success": true,
+      "severity_match": true,
+      "category_match": false,
+      "exact_match": false,
+      "latency_ms": 2245.46,
+      "cost_usd": 0.000378,
+      "actual": {
+        "severity": "low",
+        "category": "Laptop Battery Drainage",
+        "entities": [
+          "Laptop",
+          "Battery"
+        ],
+        "summary": "Laptop battery is draining faster than usual, but the employee can continue working while the device is connected to power."
+      },
+      "error": null
+    },
+    {
+      "id": "SUM011",
+      "success": true,
+      "severity_match": true,
+      "category_match": false,
+      "exact_match": false,
+      "latency_ms": 3255.93,
+      "cost_usd": 0.00038920000000000003,
+      "actual": {
+        "severity": "urgent",
+        "category": "Payment Processing Application Transaction Errors",
+        "entities": [
+          "Payment Processing Application",
+          "Transaction Errors",
+          "Customer Purchases"
+        ],
+        "summary": "The payment processing application is returning errors on every transaction, preventing customers from completing purchases and impacting all payment operations."
+      },
+      "error": null
+    },
+    {
+      "id": "SUM012",
+      "success": true,
+      "severity_match": false,
+      "category_match": false,
+      "exact_match": false,
+      "latency_ms": 2424.82,
+      "cost_usd": 0.00039880000000000004,
+      "actual": {
+        "severity": "low",
+        "category": "Backup Completed With Warning",
+        "entities": [
+          "nightly backup",
+          "backup service",
+          "non-critical file"
+        ],
+        "summary": "The scheduled nightly backup completed with a warning due to one non-critical file being skipped, but the backup service remains operational with no critical impact."
+      },
+      "error": null
+    },
+    {
+      "id": "SUM013",
+      "success": true,
+      "severity_match": true,
+      "category_match": false,
+      "exact_match": false,
+      "latency_ms": 4409.67,
+      "cost_usd": 0.0003924,
+      "actual": {
+        "severity": "medium",
+        "category": "User Account Lockout Despite Correct Password",
+        "entities": [
+          "User Account",
+          "Account Lockout"
+        ],
+        "summary": "A user experiences repeated account lockout messages after entering the correct password, affecting only one account and disrupting the user's login process."
+      },
+      "error": null
+    },
+    {
+      "id": "SUM014",
+      "success": true,
+      "severity_match": false,
+      "category_match": false,
+      "exact_match": false,
+      "latency_ms": 4496.13,
+      "cost_usd": 0.00040560000000000005,
+      "actual": {
+        "severity": "high",
+        "category": "Company-Wide DNS Service Outage",
+        "entities": [
+          "DNS Service",
+          "Internal Websites",
+          "Business Applications",
+          "Hostname Resolution"
+        ],
+        "summary": "The company-wide DNS service is unavailable, causing internal websites and several business applications to fail in resolving hostnames, impacting access to these critical resources."
+      },
+      "error": null
+    },
+    {
+      "id": "SUM015",
+      "success": true,
+      "severity_match": false,
+      "category_match": false,
+      "exact_match": false,
+      "latency_ms": 2588.91,
+      "cost_usd": 0.00040640000000000007,
+      "actual": {
+        "severity": "medium",
+        "category": "Microsoft Teams Notification Delay",
+        "entities": [
+          "Microsoft Teams",
+          "Notifications",
+          "Chat Messages",
+          "Meetings"
+        ],
+        "summary": "Microsoft Teams notifications are delayed for a small group of users, while chat messages and meetings are functioning normally, causing partial disruption to notification delivery without affecting core communication features."
+      },
+      "error": null
+    }
+  ]
+}

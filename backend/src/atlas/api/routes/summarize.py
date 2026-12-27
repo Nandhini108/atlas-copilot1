@@ -11,6 +11,7 @@ from atlas.api.schemas import (
 from atlas.llm.schemas import TicketSummary
 from atlas.llm.service import BudgetExceededError, LLMOutputError
 from atlas.llm.telemetry import Telemetry
+from atlas.prompts.loader import render_prompt
 
 router = APIRouter(tags=["summarize"])
 
@@ -44,25 +45,19 @@ async def summarize_ticket(
 
         ticket_text = document.text
 
-    prompt = f"""
-You are an IT support ticket classification assistant.
+    prompt_task = "summarize"
+    prompt_version = "v1"
+    prompt_id = f"{prompt_task}:{prompt_version}"
 
-Analyze the following support ticket and return structured output.
-
-Requirements:
-- Severity must be low, medium, high, or urgent.
-- Category must describe the main issue.
-- Entities must identify relevant products, services, systems, or keywords.
-- Summary must clearly describe the reported problem.
-- Do not invent information that is not present in the ticket.
-
-Support ticket:
-{ticket_text}
-"""
+    prompt = render_prompt(
+        task=prompt_task,
+        version=prompt_version,
+        ticket_text=ticket_text,
+    )
 
     record = telemetry_store.start(
         model=llm_service.provider.model,
-        prompt_version="ticket-summary-v1",
+        prompt_version=prompt_id,
     )
 
     try:

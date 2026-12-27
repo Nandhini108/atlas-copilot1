@@ -15,6 +15,7 @@ htmlcov/
 
 # Local data
 data/
+documents/
 
 # Python tooling
 .mypy_cache/
