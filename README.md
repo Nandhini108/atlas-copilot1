@@ -11,6 +11,8 @@ Developed incrementally as part of the Agentic AI training programme.
 - FastAPI
 - Pydantic
 - OpenAI SDK
+- LangChain LCEL
+- LangSmith tracing (opt-in)
 - uv
 - pytest
 - Ruff
@@ -64,6 +66,13 @@ UV_PROJECT_ENVIRONMENT=.venv uv run --project backend uvicorn atlas.api.main:app
 ```
 
 API documentation: http://localhost:8000/docs
+
+The Day 13 grounded chat endpoint streams answers with bounded, process-local
+conversation history; its client-generated conversation ID is not an
+authorization boundary. LangSmith tracing is opt-in. To enable it, configure
+`LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY`, and `LANGSMITH_PROJECT` in the
+backend environment. Traces can include user questions and retrieved document
+excerpts; enable tracing only when that data is approved for external processing.
 
 ## Backend Testing
 

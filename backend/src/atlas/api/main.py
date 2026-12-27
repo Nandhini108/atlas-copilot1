@@ -6,7 +6,11 @@ import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from atlas.api.deps import get_rag_service, get_settings
+from atlas.api.deps import (
+    get_conversation_memory,
+    get_rag_service,
+    get_settings,
+)
 from atlas.api.routes import ask as ask_route
 from atlas.api.routes import chat, documents, health, ingest, summarize
 
@@ -27,6 +31,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         if get_rag_service.cache_info().currsize:
             await get_rag_service().close()
             get_rag_service.cache_clear()
+        get_conversation_memory.cache_clear()
 
 
 app = FastAPI(

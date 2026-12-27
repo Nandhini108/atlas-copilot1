@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import Literal
+from uuid import UUID
 
 from pydantic import (
     BaseModel,
@@ -107,6 +108,10 @@ class AskRequest(BaseModel):
                 )
 
         return filters
+
+
+class AskStreamRequest(AskRequest):
+    conversation_id: UUID
 
 
 class AskResponse(BaseModel):

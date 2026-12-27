@@ -11,6 +11,7 @@ export function useChat(transport: StreamTransport) {
     const [state, dispatch] = useReducer(chatReducer, initialChatState);
 
     const controllerRef = useRef<AbortController | null>(null);
+    const conversationIdRef = useRef(crypto.randomUUID());
     const mountedRef = useRef(true);
 
     const runStream = useCallback(
@@ -38,6 +39,7 @@ export function useChat(transport: StreamTransport) {
             try {
                 await transport(history, {
                     signal: controller.signal,
+                    conversationId: conversationIdRef.current,
 
                     onToken: (token) => {
                         if (!mountedRef.current) return;

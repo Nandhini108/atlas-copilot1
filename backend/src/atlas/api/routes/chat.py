@@ -1,6 +1,5 @@
 
 import asyncio
-import json
 import logging
 from collections.abc import AsyncGenerator
 
@@ -9,6 +8,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from atlas.api.deps import LLMServiceDep
+from atlas.api.sse import sse_event
 
 logger = logging.getLogger(__name__)
 
@@ -17,10 +17,6 @@ router = APIRouter(prefix="/chat", tags=["chat"])
 
 class ChatStreamIn(BaseModel):
     message: str = Field(min_length=1, max_length=10000)
-
-
-def sse_event(event: str, data: dict[str, object]) -> str:
-    return f"event: {event}\ndata: {json.dumps(data)}\n\n"
 
 
 @router.post("/stream")

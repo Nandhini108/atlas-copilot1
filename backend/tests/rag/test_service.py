@@ -3,10 +3,12 @@ from hashlib import sha256
 from pathlib import Path
 
 import pytest
+from langchain_core.language_models.fake_chat_models import FakeListChatModel
 
 from atlas.ingest.schema import CorpusRecord
 from atlas.llm.fake import FakeLLM
 from atlas.llm.service import LLMService
+from atlas.rag.memory import ConversationTurn
 from atlas.rag.schemas import AskResult
 from atlas.rag.service import NO_ANSWER, RagService
 from atlas.rag.store import ChromaVectorStore
@@ -61,6 +63,7 @@ def create_service(
     path: Path,
     embedder: HashEmbedder,
     structured_response: dict[str, object] | None = None,
+    streaming_model: FakeListChatModel | None = None,
 ) -> RagService:
     llm_service = LLMService(
         provider=FakeLLM(
@@ -79,6 +82,7 @@ def create_service(
         llm_service=llm_service,
         chunk_size=200,
         chunk_overlap=20,
+        streaming_model=streaming_model,
     )
 
 
@@ -154,3 +158,34 @@ async def test_ask_abstains_when_retrieval_has_no_relevant_sources(
     assert result.no_answer is True
     assert result.answer == NO_ANSWER
     assert result.citations == []
+
+
+@pytest.mark.asyncio
+async def test_lcel_stream_uses_retrieved_context_and_conversation_history(
+    tmp_path: Path,
+    records: list[CorpusRecord],
+) -> None:
+    service = create_service(
+        tmp_path / "chroma",
+        HashEmbedder(),
+        streaming_model=FakeListChatModel(
+            responses=["Use the Atlas Secure client. [1]"]
+        ),
+    )
+    history = [
+        ConversationTurn(role="user", content="Which VPN tool do we use?"),
+        ConversationTurn(
+            role="assistant",
+            content="The available guidance mentions Atlas Secure.",
+        ),
+    ]
+
+    prepared = await service.prepare_stream(
+        question="How do I connect to it?",
+        records=records,
+        history=history,
+    )
+    streamed = [token async for token in service.stream_answer(prepared)]
+
+    assert len(prepared["citations"]) > 0
+    assert "".join(streamed) == "Use the Atlas Secure client. [1]"

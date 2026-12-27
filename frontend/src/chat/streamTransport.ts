@@ -25,6 +25,7 @@ export class StreamError extends Error {
 
 export interface StreamOptions {
     signal: AbortSignal;
+    conversationId: string;
     onToken: (token: string) => void;
     onStatus?: (status: string) => void;
     onSources?: (sources: Citation[]) => void;

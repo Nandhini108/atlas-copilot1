@@ -36,6 +36,7 @@ const userMessage: Message = {
 
 const options = (signal = new AbortController().signal) => ({
     signal,
+    conversationId: "conversation-1",
     onToken: vi.fn(),
     onStatus: vi.fn(),
 });

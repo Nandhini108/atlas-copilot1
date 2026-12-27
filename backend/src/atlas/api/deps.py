@@ -7,7 +7,8 @@ from typing import Annotated
 
 import httpx
 from fastapi import Depends, Request
-from pydantic import Field
+from langchain_openai import ChatOpenAI
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from atlas.ingest.schema import (
@@ -20,6 +21,7 @@ from atlas.ingest.sources import load_config, read_csv, read_markdown
 from atlas.llm.openai_provider import OpenAIProvider
 from atlas.llm.service import LLMService
 from atlas.rag.embeddings import OpenAIEmbedder
+from atlas.rag.memory import ConversationMemory
 from atlas.rag.service import RagService
 from atlas.rag.store import ChromaVectorStore
 
@@ -54,6 +56,19 @@ class Settings(BaseSettings):
     llm_max_request_cost_usd: float = Field(default=0.02, gt=0)
     llm_input_cost_per_1m_usd: float = Field(default=0.40, ge=0)
     llm_output_cost_per_1m_usd: float = Field(default=1.60, ge=0)
+    langsmith_tracing: bool = Field(
+        default=False,
+        validation_alias="LANGSMITH_TRACING",
+    )
+    langsmith_api_key: str = Field(
+        default="",
+        repr=False,
+        validation_alias="LANGSMITH_API_KEY",
+    )
+    langsmith_project: str = Field(
+        default="atlas-copilot-day13",
+        validation_alias="LANGSMITH_PROJECT",
+    )
 
 
 class DocumentStore:
@@ -146,6 +161,11 @@ def get_llm_service() -> LLMService:
 
 
 @lru_cache
+def get_conversation_memory() -> ConversationMemory:
+    return ConversationMemory()
+
+
+@lru_cache
 def get_rag_service() -> RagService:
     settings = get_settings()
 
@@ -162,6 +182,22 @@ def get_rag_service() -> RagService:
             else None
         ),
         embedding_model=settings.embedding_model,
+        streaming_model=(
+            ChatOpenAI(
+                model=settings.openai_model,
+                api_key=SecretStr(settings.openai_api_key),
+                timeout=settings.openai_timeout,
+                max_retries=0,
+                temperature=0,
+                streaming=True,
+                max_completion_tokens=700,
+            )
+            if settings.openai_api_key
+            else None
+        ),
+        langsmith_tracing=settings.langsmith_tracing,
+        langsmith_api_key=settings.langsmith_api_key,
+        langsmith_project=settings.langsmith_project,
     )
 
 
@@ -171,3 +207,7 @@ StoreDep = Annotated[DocumentStore, Depends(get_store)]
 HttpDep = Annotated[httpx.AsyncClient, Depends(get_http)]
 LLMServiceDep = Annotated[LLMService, Depends(get_llm_service)]
 RagServiceDep = Annotated[RagService, Depends(get_rag_service)]
+ConversationMemoryDep = Annotated[
+    ConversationMemory,
+    Depends(get_conversation_memory),
+]
